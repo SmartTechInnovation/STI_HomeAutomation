@@ -14,8 +14,7 @@
 #define TOKEN_PAGE        "Page"
 #define TOKEN_BLOCK       "Block"
 #define TOKEN_BLOCK_INST  "BlockInstance"
-#define TOKEN_SIGNAL_IN   "SignalInRef"     // reads a channel / variable  -> 1 output
-#define TOKEN_SIGNAL_OUT  "SignalOutRef"    // writes a channel / variable -> 1 input
+#define TOKEN_SIGNAL_INST "SignalInstance"
 #define TOKEN_INPUT       "Input"
 #define TOKEN_OUTPUT      "Output"
 #define TOKEN_PROPERTY    "Property"
@@ -49,6 +48,8 @@
 #define TAG_PROPERTY    "Property"
 #define TAG_VARIANT     "Variant"
 #define TAG_CHILD       "Child"
+#define TAG_INPUT       "Input"
+#define TAG_OUTPUT      "Output"
 #define TAG_DESCRIPTION "Description"
 #define TAG_DOCS        "Docs"
 #define TAG_GROUP       "Group"

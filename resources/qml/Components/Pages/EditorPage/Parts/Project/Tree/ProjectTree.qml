@@ -126,6 +126,7 @@ Item {
                     root.project.selectNode(iUuid)      // opens the page with the signal
                 else{
                     root.project.setSelectedItem(iUuid)
+                    root.project.setPropertiesItem(iUuid)
                 }
             }
 

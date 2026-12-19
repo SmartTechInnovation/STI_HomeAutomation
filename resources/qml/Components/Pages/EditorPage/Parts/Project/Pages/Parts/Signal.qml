@@ -153,7 +153,7 @@ Item {
                 Text {
                     id: label
                     anchors.fill: parent
-                    text: modelData.title
+                    text: root.title
                     font.pixelSize: 14
                     font.bold: true
                     color: "white"

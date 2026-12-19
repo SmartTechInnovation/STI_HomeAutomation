@@ -76,9 +76,7 @@ void Project_class::setAttribute(XmlNode_class *node,   const QString &tag, cons
         touchPage(node);
     }
     emit attributeChanged(node, tag);
-    if(m_hash_SelectedItems.contains(node)){
-        emit propertiesChanged();
-    }
+    emit propertiesChanged();
 }
 
 void Project_class::rmAttribute(XmlNode_class *node,   const QString &tag){
@@ -857,6 +855,45 @@ QString Project_class::cmdPlaceBlock(const QString &TypeUuid, qreal x, qreal y){
     setSelectedItem(BlockIUuid);
 
     return BlockIUuid;
+}
+
+QString Project_class::cmdPlaceSignal(const QString &iUuid,    qreal x, qreal y){
+    QString SignalIUuid;
+    XmlNode_class *currentPage = m_ptr_ActivePage;
+
+    const XmlNode_class                   *nodeRef  = getNode(iUuid);
+    const SchemaManager_class::NodeType_s *nodeType = S_SchemaManager.getNode(nodeRef);
+    if(currentPage == nullptr || nodeType == nullptr){
+        return SignalIUuid;
+    }
+    XmlNode_class *newSignal = new XmlNode_class(TOKEN_SIGNAL_INST);
+    newSignal->setValue(ATTR_REF,   nodeRef->value(ATTR_IUUID));
+    newSignal->setValue(ATTR_IUUID, QUuid::createUuidV7().toString(QUuid::WithoutBraces));
+    newSignal->setValue(ATTR_TYPE,  nodeType->Title);
+    newSignal->setValue(ATTR_PX,    QString::number(qRound(x)));
+    newSignal->setValue(ATTR_PY,    QString::number(qRound(y)));
+    newSignal->setValue(ATTR_COLOR, nodeType->Color.name());
+
+    for(auto &port : nodeType->Inputs){
+        XmlNode_class *portNode = new XmlNode_class(TOKEN_INPUT);
+        portNode->setValue(ATTR_IUUID,      QUuid::createUuidV7().toString(QUuid::WithoutBraces));
+        portNode->setValue(ATTR_SHORT_NAME, port.ShortName);
+        portNode->setValue(ATTR_VISIBLE,    port.Visible ? "true" : "false");
+        newSignal->appendChild(portNode);
+    }
+
+    for(auto &port : nodeType->Outputs){
+        XmlNode_class *portNode = new XmlNode_class(TOKEN_OUTPUT);
+        portNode->setValue(ATTR_IUUID,      QUuid::createUuidV7().toString(QUuid::WithoutBraces));
+        portNode->setValue(ATTR_SHORT_NAME, port.ShortName);
+        portNode->setValue(ATTR_VISIBLE,    port.Visible ? "true" : "false");
+        newSignal->appendChild(portNode);
+    }
+    m_UndoStack.push(new InsertNodeCmd(this, currentPage, -1, newSignal, tr("Add %1").arg(nodeType->Title)));
+    SignalIUuid = newSignal->value(ATTR_IUUID);
+    setSelectedItem(SignalIUuid);
+
+    return SignalIUuid;
 }
 
 void Project_class::cmdMoveItem  (const QString &TargetIUuid, qreal x, qreal y){

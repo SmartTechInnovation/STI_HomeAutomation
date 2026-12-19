@@ -15,10 +15,8 @@ Page_class::Page_class(Project_class *project, XmlNode_class *pageNode) {
     for(XmlNode_class *child : m_ptr_PageRef->children()){
         if(child->TagName == TOKEN_BLOCK_INST){
             m_vec_Blocks.append(child);
-        }else if(child->TagName == TOKEN_SIGNAL_IN){
-             m_vec_Signals_In.append(child);
-        }else if(child->TagName == TOKEN_SIGNAL_OUT){
-            m_vec_Signals_Out.append(child);
+        }else if(child->TagName == TOKEN_SIGNAL_INST){
+             m_vec_Signals.append(child);
         }else{
             m_vec_Unrecognised.append(child);
         }
@@ -39,11 +37,8 @@ void Page_class::onInserted(XmlNode_class *parent, XmlNode_class *node){
     if(node->TagName == TOKEN_BLOCK_INST){
         m_vec_Blocks.append(node);
         emit blocksChanged();
-    }else if(node->TagName == TOKEN_SIGNAL_IN){
-        m_vec_Signals_In.append(node);
-        emit signalRefsChanged();
-    }else if(node->TagName == TOKEN_SIGNAL_OUT){
-        m_vec_Signals_Out.append(node);
+    }else if(node->TagName == TOKEN_SIGNAL_INST){
+        m_vec_Signals.append(node);
         emit signalRefsChanged();
     }
 }
@@ -54,23 +49,27 @@ void Page_class::onRemoved(XmlNode_class *parent, XmlNode_class *node){
     if(node->TagName == TOKEN_BLOCK_INST){
         m_vec_Blocks.removeOne(node);
         emit blocksChanged();
-    }else if(node->TagName == TOKEN_SIGNAL_IN){
-        m_vec_Signals_In.removeOne(node);
-        emit signalRefsChanged();
-    }else if(node->TagName == TOKEN_SIGNAL_OUT){
-        m_vec_Signals_Out.removeOne(node);
+    }else if(node->TagName == TOKEN_SIGNAL_INST){
+        m_vec_Signals.removeOne(node);
         emit signalRefsChanged();
     }
 }
 
 void Page_class::onAttributeChanged(XmlNode_class *node,   const QString &tag){
-    if(!m_ptr_PageRef->hasChild(node))
+    if(!m_ptr_PageRef->hasChild(node)){
+        for(auto &item : m_ptr_PageRef->children()){
+            if(item->TagName == TOKEN_SIGNAL_INST){
+                if(node->value(ATTR_IUUID) == item->value(ATTR_REF)){
+                    emit signalRefsChanged();
+                    return;
+                }
+            }
+        }
         return;
+    }
     if(node->TagName == TOKEN_BLOCK_INST){
         emit blocksChanged();
-    }else if(node->TagName == TOKEN_SIGNAL_IN){
-        emit signalRefsChanged();
-    }else if(node->TagName == TOKEN_SIGNAL_OUT){
+    }else if(node->TagName == TOKEN_SIGNAL_INST){
         emit signalRefsChanged();
     }
 }
@@ -164,16 +163,14 @@ QVariantList Page_class::getBlocks() const{
 QVariantList Page_class::getSignalRefs() const{
     QVariantList SignalsList;
 
-    auto sumOfVector = m_vec_Signals_In + m_vec_Signals_Out;
-
-    for(auto &signal : sumOfVector){
+    for(auto &signal : m_vec_Signals){
         QVariantMap SignalMap;
 
-        XmlNode_class* refSignal = m_ptr_Project->getNode(signal->value(ATTR_IO));
+        XmlNode_class* refSignal = m_ptr_Project->getNode(signal->value(ATTR_REF));
 
         SignalMap["tagName"] = signal->TagName;
+        SignalMap["iUuidRef"]= signal->value(ATTR_REF);
         SignalMap["iUuid"]   = signal->value(ATTR_IUUID);
-        SignalMap["refUuid"] = signal->value(ATTR_IO);
         SignalMap["pX"]      = signal->value(ATTR_PX,    QStringLiteral("0")).toDouble();
         SignalMap["pY"]      = signal->value(ATTR_PY,    QStringLiteral("0")).toDouble();
         SignalMap["title"]   = refSignal ? refSignal->value(ATTR_TITLE, "Missing")                        : "Missing";
@@ -277,6 +274,52 @@ QVariantMap Page_class::getBlockGhost(const QString &uuid) const{
     BlockGhost["properties"] = PortProperties;
 
     return BlockGhost;
+}
+
+QVariantMap Page_class::getSignalGhost(const QString &iUuid) const {
+    QVariantMap SignalGhost;
+    if(m_ptr_Project == nullptr)
+        return SignalGhost;
+
+    XmlNode_class *nodeRef = m_ptr_Project->getNode(iUuid);
+    const SchemaManager_class::NodeType_s *nodeType = S_SchemaManager.getNode(nodeRef);
+    if(nodeType == nullptr)
+        return SignalGhost;
+
+
+    SignalGhost["tagName"]  = TOKEN_SIGNAL_INST;
+    SignalGhost["iUuidRef"] = nodeRef->value(ATTR_IUUID);
+    SignalGhost["iUuid"]    = QUuid();
+    SignalGhost["pX"]       = 0;
+    SignalGhost["pY"]       = 0;
+    SignalGhost["title"]    = nodeRef->value(ATTR_TITLE);
+    SignalGhost["color"]    = nodeRef->value(ATTR_COLOR);
+    SignalGhost["width"]    = nodeType->Width;
+    SignalGhost["icon"]     = nodeType->Icon;
+
+    QVariantList PortInputList;
+    QVariantList PortOutputList;
+
+    for(auto &port : nodeType->Inputs){
+        QVariantMap PortMap;
+        PortMap["iUuid"]     = QUuid();
+        PortMap["shortName"] = port.ShortName;
+        PortMap["color"]     = S_DataTypes.color(nodeType->DataType);
+        PortInputList.append(PortMap);
+    }
+
+    for(auto &port : nodeType->Outputs){
+        QVariantMap PortMap;
+        PortMap["iUuid"]     = QUuid();
+        PortMap["shortName"] = port.ShortName;
+        PortMap["color"]     = S_DataTypes.color(nodeType->DataType);
+        PortOutputList.append(PortMap);
+    }
+
+    SignalGhost["inputs"]  = PortInputList;
+    SignalGhost["outputs"] = PortOutputList;
+
+    return SignalGhost;
 }
 
 QVariantList Page_class::connections() const{

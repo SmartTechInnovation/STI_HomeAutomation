@@ -148,7 +148,8 @@ public:
     Q_INVOKABLE void cmdSetProperty(const QString &targetIUuid, const QString &name, const QVariant &value); // iUuid , name of property and value
 
     /* Items On Page */
-    Q_INVOKABLE QString cmdPlaceBlock(const QString &TypeUuid,    qreal x, qreal y);
+    Q_INVOKABLE QString cmdPlaceBlock (const QString &TypeUuid,    qreal x, qreal y);
+    Q_INVOKABLE QString cmdPlaceSignal(const QString &TypeUuid,    qreal x, qreal y);
     Q_INVOKABLE void    cmdMoveItem  (const QString &TargetIUuid, qreal x, qreal y);
 
 

@@ -48,6 +48,7 @@ const SchemaManager_class::NodeType_s *SchemaManager_class::getNode(const QStrin
 }
 
 const SchemaManager_class::NodeType_s *SchemaManager_class::getNode(const XmlNode_class *node) const{
+    if(node == nullptr) return nullptr;
     const NodeType_s *findedNode = getNode(node->TagName);
     if(findedNode != nullptr)
         return findedNode;
@@ -155,6 +156,7 @@ bool SchemaManager_class::parse(const XmlNode_class *node, const QString &source
     newNode->Section    = node->value(ATTR_SECTION)   == "true";
     newNode->Hidden     = node->value(ATTR_HIDDEN)    == "true";
     newNode->Editable   = !(node->value(ATTR_EDITABLE)== "false");
+    newNode->Width      = node->value(ATTR_WIDTH, "200").toDouble();
 
     for(auto &child : node->children()){
         if(child->TagName == TAG_DESCRIPTION){
@@ -172,6 +174,34 @@ bool SchemaManager_class::parse(const XmlNode_class *node, const QString &source
                 newNode->PropertyGroups.append(newGroupProperty);
             }
             newNode->PropertyGroups.last().Properties.append(getProperty(child));
+        }else if(child->TagName == TAG_INPUT){
+            PortDefinition_s newPortDefinition;
+            newPortDefinition.ShortName = child->value(ATTR_SHORT_NAME);
+            newPortDefinition.Title     = child->value(ATTR_TITLE);
+            newPortDefinition.DataType  = child->value(ATTR_DATA_TYPE);
+            newPortDefinition.Default   = child->value(ATTR_DEFAULT);
+            newPortDefinition.Unit      = "";
+            newPortDefinition.Visible   = child->value(ATTR_VISIBLE) == "true";
+            for(auto &ch : child->children()){
+                if(ch->TagName == TAG_DOCS){
+                    newPortDefinition.Docs = ch->value(ATTR_TEXT);
+                }
+            }
+            newNode->Inputs.append(newPortDefinition);
+        }else if(child->TagName == TAG_OUTPUT){
+            PortDefinition_s newPortDefinition;
+            newPortDefinition.ShortName = child->value(ATTR_SHORT_NAME);
+            newPortDefinition.Title     = child->value(ATTR_TITLE);
+            newPortDefinition.DataType  = child->value(ATTR_DATA_TYPE);
+            newPortDefinition.Default   = child->value(ATTR_DEFAULT);
+            newPortDefinition.Unit      = "";
+            newPortDefinition.Visible   = child->value(ATTR_VISIBLE) == "true";
+            for(auto &ch : child->children()){
+                if(ch->TagName == TAG_DOCS){
+                    newPortDefinition.Docs = ch->value(ATTR_TEXT);
+                }
+            }
+            newNode->Outputs.append(newPortDefinition);
         }else if(child->TagName == TAG_CHILD){
             Child_s newChildDef;
             newChildDef.Uuid        = QUuid(child->value(ATTR_UUID));

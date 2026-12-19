@@ -44,7 +44,7 @@ Item {
     readonly property string mimeSignal:  "application/x-sti-signal"
 
     readonly property bool placingBlock:  pendingPlacement.kind === "BlockInstance"
-    readonly property bool placingSignal: pendingPlacement.kind === "SignalInRef" || pendingPlacement.kind === "SignalOutRef"
+    readonly property bool placingSignal: pendingPlacement.kind === "SignalInstance"
 
     function snapped(value){
         return Math.round(value / snap) * snap
@@ -129,7 +129,7 @@ Item {
         for(let j = 0; j < rep_Signals.count; ++j){
             const signalIt = rep_Signals.itemAt(j)
             if(signalIt && signalIt.visible && signalIt.ref && rectIntersects(signalIt, tl.x, tl.y, br.x, br.y)){
-                root.selectItem(signalIt.ref.iUuid, signalIt.ref.refUuid)
+                root.selectItem(signalIt.ref.iUuid, signalIt.ref.iUuidRef)
             }
         }
         root.multipleSelection = mSelectionPrev
@@ -157,6 +157,15 @@ Item {
         root.forceActiveFocus()
     }
 
+    function beginSignalPlacement(uuid){
+        if(!project || coverPage) return
+        const signalGhost = root.pageRef.getSignalGhost(uuid)
+        if(!signalGhost || !signalGhost.iUuid) return
+        pendingPlacement.kind      = signalGhost.tagName
+        pendingPlacement.reference = signalGhost
+        root.forceActiveFocus()
+    }
+
     function cancelPlacement(){
         pendingPlacement.kind      = ""
         pendingPlacement.reference = null
@@ -175,7 +184,8 @@ Item {
             const position = itemPosition(pagePoint, placementBlockGhost.width, placementBlockGhost.height)
             root.project.cmdPlaceBlock(reference.uuid, position.x, position.y)
         }else{
-            const position = itemPosition(pagePoint, 1, 1)
+            const position = itemPosition(pagePoint, placementSignalGhost.width, placementBlockGhost.height)
+            root.project.cmdPlaceSignal(reference.iUuidRef, position.x, position.y)
         }
         cancelPlacement()
         root.forceActiveFocus()
@@ -404,7 +414,7 @@ Item {
 
                 selected: root.project.isSelectedItem(modelData.iUuid)
                 onPressed: {
-                    root.selectItem(modelData.iUuid, modelData.refUuid)
+                    root.selectItem(modelData.iUuid, modelData.iUuidRef)
                 }
 
                 onDragged:  (dX, dY) => {
@@ -420,10 +430,22 @@ Item {
             }
         }
 
+        Signal {
+            id: placementSignalGhost
+
+            ref:     root.placingSignal ?  pendingPlacement.reference : null
+            visible: root.placingSignal && pendingPlacement.overPage
+            ghost:   true
+
+            z: 10
+            x: root.itemPosition(pendingPlacement.pointer, width, height).x
+            y: root.itemPosition(pendingPlacement.pointer, width, height).y
+        }
+
         Block{
             id: placementBlockGhost
 
-            ref:      root.placingBlock ? pendingPlacement.reference : null
+            ref:      root.placingBlock ?  pendingPlacement.reference : null
             visible:  root.placingBlock && pendingPlacement.overPage
             ghost:    true
 

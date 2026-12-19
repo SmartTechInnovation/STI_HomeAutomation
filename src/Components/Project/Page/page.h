@@ -33,8 +33,7 @@ private: /* Members */
     XmlNode_class         *m_ptr_PageRef = nullptr;
 
     QVector<XmlNode_class *> m_vec_Blocks;
-    QVector<XmlNode_class *> m_vec_Signals_In;
-    QVector<XmlNode_class *> m_vec_Signals_Out;
+    QVector<XmlNode_class *> m_vec_Signals;
     QVector<XmlNode_class *> m_vec_Unrecognised;
 
     qreal m_real_ViewX     = 0;
@@ -61,7 +60,8 @@ public:
     QVariantList   getSignalRefs() const;
     QVariantList   connections()   const;
 
-    Q_INVOKABLE QVariantMap getBlockGhost(const QString &uuid) const;
+    Q_INVOKABLE QVariantMap getBlockGhost (const QString &uuid) const;
+    Q_INVOKABLE QVariantMap getSignalGhost(const QString &uuid) const;
 
 signals:
     void titleChanged();

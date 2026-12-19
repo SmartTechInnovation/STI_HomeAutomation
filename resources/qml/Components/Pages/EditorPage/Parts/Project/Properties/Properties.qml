@@ -239,7 +239,9 @@ Item {
                                 readonly property bool   hidden:   modelData.hidden   === true
                                 readonly property var    variants: modelData.variants ?? []
 
-                                function commit(newValue){ groupProperties.changeAttr(prop.tagName, newValue) }
+                                function commit(newValue){
+                                    groupProperties.changeAttr(prop.tagName, newValue)
+                                }
 
                                 Text {
                                     Layout.preferredWidth: Math.round(contentLayout.width * 0.42)
@@ -335,7 +337,10 @@ Item {
                                         textRole:     "text"
                                         valueRole:    "data"
                                         currentIndex: prop.variants.findIndex(v => v.data === prop.value)
-                                        onActivated:  (i) => { if(prop.variants[i].data !== prop.value) prop.commit(prop.variants[i].data) }
+                                        onActivated:  (i) => {
+                                            if(prop.variants[i].data !== prop.value)
+                                                prop.commit(prop.variants[i].data)
+                                        }
                                     }
                                 }
 

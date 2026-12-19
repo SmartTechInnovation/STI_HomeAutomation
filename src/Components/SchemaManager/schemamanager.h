@@ -6,6 +6,7 @@
 #include <QVector>
 #include <QUuid>
 #include <QVariantMap>
+#include <QColor>
 
 #include "../Document/xmlnode.h"
 
@@ -32,6 +33,22 @@ public: /* Typedef and enums */
         QVector<Variant_s> Variants;
     };
 
+    struct PortVariant_s {
+        QString Data;
+        QString Text;
+    };
+
+    struct PortDefinition_s {
+        QString ShortName;
+        QString Title;
+        QString DataType;
+        QString Default;
+        QString Unit;
+        QString Docs;
+        bool    Visible = false;
+        QVector<PortVariant_s> Variants;
+    };
+
     struct PropertyGroup_s{
         QString Title;
         QVector<Property_s> Properties;
@@ -53,12 +70,16 @@ public: /* Typedef and enums */
         QString Description;
         QString IoType;
         QString DataType;
+        QColor  Color;
         int     Max     = -1; // Max number of children (e.g. one protocol per port)
         bool    Section = false;
         bool    Hidden  = false;
         bool    Editable= true;
-        QVector<PropertyGroup_s> PropertyGroups;
-        QVector<Child_s        > Children;
+        double  Width   = 200;
+        QVector<PortDefinition_s> Inputs;
+        QVector<PortDefinition_s> Outputs;
+        QVector<PropertyGroup_s > PropertyGroups;
+        QVector<Child_s         > Children;
     };
 
 private: /* Members   */

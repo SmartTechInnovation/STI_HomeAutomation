@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Test project for pvlogger.
+    Tag names of Periphery / Serial / ModbusRtuMaster / InvGrowatt are proposals:
+    the code does not define them yet (document_tokens.hpp has only "Project").
+    The Uuid (type) values are placeholders until the descriptors exist.
+-->
+<Project IUuid="6208007a-bd80-4023-a4c6-1d40fed12bbf" Title="Test site" CDate="2026-12-07T22:00:00" MDate="2026-12-07T22:00:00">
+
+    <Platform Uuid="00000000-0000-0000-0000-000000000108" IUuid="662eec1b-b142-4757-9050-25d1d22b6c53" Title="CM4-Sensing">
+        <!-- RS485-1: two Growatt MAX 100KTL3 on one Modbus RTU master -->
+        <Interface Uuid="00000000-0000-0000-0000-000000000101" IUuid="ee9b58ff-b21b-4d15-9d5e-bcf735847242" Title="RS485-1" Type="Serial">
+            <Settings Interface="/dev/rs485-1" Baud="9600" DataBits="8" Parity="None" StopBits="1" Timeout="1000" Mode="RS485" />
+            <Protocol Uuid="00000000-0000-0000-0000-000000000201" IUuid="1bd3bf13-c46e-42ad-8d90-7bcf0815a337" Title="Modbus RTU Master" Type="ModbusRtu">
+                <Settings ResponseTimeout="1000" Retries="3" InterFrameDelay="5" TurnaroundDelay="100" MaxRegsPerRead="125" />
+                <Device Uuid="00000000-0000-0000-0000-000000000301" IUuid="20729cdb-e725-45d4-97c5-b5d3e15ac4fa" Title="Growatt MAX 100KTL3" Type="Inv_Growatt">
+                    <Settings Label="INV-01" Enabled="true" UnitId="1" PowerNominal="100000" />
+                </Device>
+                <Device Uuid="00000000-0000-0000-0000-000000000301" IUuid="20729cdb-e725-45d4-97c5-b5d3e15ab4fa" Title="Growatt MAX 100KTL3" Type="Inv_Growatt">
+                    <Settings Label="INV-02" Enabled="true" UnitId="2" PowerNominal="100000" />
+                </Device>
+            </Protocol>
+        </Interface>
+
+         <!-- RS485-2: one inverter, disabled, different serial settings -->
+        <Interface Uuid="00000000-0000-0000-0000-000000000101" IUuid="a85e7a7b-394c-4547-b3de-5f24bbf33627" Title="RS485-2" Type="Serial">
+            <Settings Interface="/dev/rs485-2" Baud="9600" DataBits="8" Parity="None" StopBits="1" Timeout="1000" Mode="RS485" />
+            <Protocol Uuid="00000000-0000-0000-0000-000000000201" IUuid="30e0e3f1-4e56-469a-89bb-0679c5fdd3f2" Title="Modbus RTU Master" Type="ModbusRtu">
+                <Settings ResponseTimeout="1000" Retries="3" InterFrameDelay="5" TurnaroundDelay="100" MaxRegsPerRead="125" />
+                <Device Uuid="00000000-0000-0000-0000-000000000301" IUuid="e2ba655c-d601-4284-9997-576b43c5a2ed" Title="Growatt MAX 100KTL3" Type="Inv_Growatt">
+                    <Settings Label="INV-03" Enabled="true" UnitId="3" PowerNominal="100000" />
+                </Device>
+            </Protocol>
+        </Interface>
+    </Platform>
+</Project>

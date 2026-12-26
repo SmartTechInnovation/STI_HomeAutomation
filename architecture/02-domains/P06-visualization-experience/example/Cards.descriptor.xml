@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The blocks of the example cards. Placeholder Uuids. The Switch is in Standard.xml of P05. -->
+<Descriptor FormatVers="1">
+    <Block Uuid="00000000-0000-0000-0000-000000000505" Type="Gate" Title="Gate" Vers="1.0.0" Category="Doors" Color="#7D8491" Icon="icon.svg">
+        <Input ShortName="Tgl" Title="Open, stop or close" DataType="Bool" />
+        <Output ShortName="Position" Title="Position" DataType="Float" Unit="%" />
+        <Output ShortName="State" Title="State" DataType="String" />
+        <Command Name="Open" Title="Open" DataType="Void" />
+        <Command Name="Stop" Title="Stop" DataType="Void" />
+        <Command Name="Close" Title="Close" DataType="Void" />
+        <View Picture="Gate.svg" Script="Gate.js" />
+    </Block>
+    <Block Uuid="00000000-0000-0000-0000-000000000506" Type="Gauge" Title="Gauge" Vers="1.0.0" Category="Display" Color="#7D8491" Icon="icon.svg">
+        <Setting Name="Min" Title="Start of the scale" DataType="Float" Default="0" />
+        <Setting Name="Max" Title="End of the scale" DataType="Float" Default="100" />
+        <Setting Name="High" Title="High limit" DataType="Float" Default="80" />
+        <Setting Name="Unit" Title="Unit" DataType="String" Default="°C" />
+        <Input ShortName="Value" Title="Value" DataType="Float" />
+        <View Picture="Gauge.svg" Script="Gauge.js" />
+    </Block>
+</Descriptor>

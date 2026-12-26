@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The block that the garage door widget belongs to. Placeholder Uuid. -->
+<Descriptor FormatVers="1">
+    <Block Uuid="00000000-0000-0000-0000-000000000505" Type="GarageDoor" Title="Garage door" Vers="1.0.0" Category="Doors" Color="#7D8491" Icon="icon.svg">
+        <Input ShortName="Tgl" Title="Open, stop or close" DataType="Bool" />
+        <Output ShortName="Pos" Title="Position" DataType="Int" Unit="%" />
+        <Output ShortName="Mov" Title="Moving" DataType="Bool" />
+        <Command Name="Set" Title="Move to a position" DataType="Int" />
+        <Command Name="Stop" Title="Stop" DataType="Void" />
+        <View Widget="GarageDoor.widget.xml" />
+    </Block>
+</Descriptor>

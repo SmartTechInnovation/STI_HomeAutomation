@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- STIx descriptor format 1, PROPOSED. check_descriptors.py also checks a project against its descriptors. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Uuid">
+    <xs:restriction base="xs:string"><xs:pattern value="[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Bool">
+    <xs:restriction base="xs:string"><xs:enumeration value="true"/><xs:enumeration value="false"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="IoType">
+    <xs:restriction base="xs:string"><xs:enumeration value="In"/><xs:enumeration value="Out"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="DataType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Void"/><xs:enumeration value="Bool"/><xs:enumeration value="Int"/><xs:enumeration value="Float"/>
+      <xs:enumeration value="String"/><xs:enumeration value="Enum"/><xs:enumeration value="Date"/><xs:enumeration value="Time"/>
+      <xs:enumeration value="Custom"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="DataTypes"><xs:restriction><xs:simpleType><xs:list itemType="DataType"/></xs:simpleType><xs:minLength value="1"/></xs:restriction></xs:simpleType>
+
+  <xs:complexType name="Option">
+    <xs:attribute name="Value" type="xs:string" use="required"/>
+    <xs:attribute name="Title" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="Setting">
+    <xs:sequence>
+      <xs:element name="Docs" type="xs:string" minOccurs="0"/>
+      <xs:element name="Option" type="Option" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="Name" type="xs:NCName" use="required"/>
+    <xs:attribute name="Title" type="xs:string" use="required"/>
+    <xs:attribute name="DataType" type="DataType" use="required"/>
+    <xs:attribute name="Default" type="xs:string"/>
+    <xs:attribute name="Required" type="Bool"/>
+    <xs:attribute name="Min" type="xs:decimal"/>
+    <xs:attribute name="Max" type="xs:decimal"/>
+    <xs:attribute name="Unit" type="xs:string"/>
+    <xs:attribute name="Secret" type="Bool"/>
+    <!-- The value belongs to one site and is not saved in a template. -->
+    <xs:attribute name="Site" type="Bool"/>
+    <xs:attribute name="Unique">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="Parent"/><xs:enumeration value="Project"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="Port">
+    <xs:sequence><xs:element name="Docs" type="xs:string" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="ShortName" type="xs:string" use="required"/>
+    <xs:attribute name="Title" type="xs:string" use="required"/>
+    <xs:attribute name="DataType" type="DataType" use="required"/>
+    <xs:attribute name="Default" type="xs:string"/>
+    <xs:attribute name="Visible" type="Bool"/>
+    <xs:attribute name="Unit" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:attributeGroup name="Type">
+    <xs:attribute name="Uuid" type="Uuid" use="required"/>
+    <xs:attribute name="Type" type="xs:string" use="required"/>
+    <xs:attribute name="Title" type="xs:string" use="required"/>
+    <xs:attribute name="Icon" type="xs:string"/>
+    <xs:attribute name="Needs" type="xs:NCName"/>
+    <xs:attribute name="Provides" type="xs:NMTOKENS"/>
+  </xs:attributeGroup>
+  <xs:group name="Head">
+    <xs:sequence>
+      <xs:element name="Docs" type="xs:string" minOccurs="0"/>
+      <xs:element name="Setting" type="Setting" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:group>
+  <xs:complexType name="Signal">
+    <xs:sequence>
+      <xs:group ref="Head"/>
+      <xs:element name="Option" type="Option" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attributeGroup ref="Type"/>
+    <xs:attribute name="Vers" type="xs:string"/>
+    <xs:attribute name="IoType" type="IoType" use="required"/>
+    <!-- One data type, or a list from which the project chooses one. -->
+    <xs:attribute name="DataType" type="DataTypes" use="required"/>
+    <xs:attribute name="Unit" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="Hardware">
+    <xs:sequence>
+      <xs:group ref="Head"/>
+      <xs:element name="Signal" type="Signal" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attributeGroup ref="Type"/>
+    <xs:attribute name="Vers" type="xs:string" use="required"/>
+  </xs:complexType>
+  <!-- What a person may ask a block to do. -->
+  <xs:complexType name="Command">
+    <xs:attribute name="Name" type="xs:NCName" use="required"/>
+    <xs:attribute name="Title" type="xs:string" use="required"/>
+    <xs:attribute name="DataType" type="DataType" use="required"/>
+  </xs:complexType>
+  <!-- The card in STIx View: a picture and a script. check_card.py of P06 checks them. -->
+  <xs:complexType name="View">
+    <xs:attribute name="Picture" type="xs:string" use="required"/>
+    <xs:attribute name="Script" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="Block">
+    <xs:sequence>
+      <xs:group ref="Head"/>
+      <xs:element name="Input" type="Port" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="Output" type="Port" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="Command" type="Command" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="View" type="View" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attributeGroup ref="Type"/>
+    <xs:attribute name="Vers" type="xs:string" use="required"/>
+    <xs:attribute name="Category" type="xs:string" use="required"/>
+    <xs:attribute name="Color" type="xs:string"/>
+    <xs:attribute name="Retain">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="None"/><xs:enumeration value="RAM"/><xs:enumeration value="NVM"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="OwnThread" type="Bool"/>
+  </xs:complexType>
+
+  <xs:element name="Descriptor">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="Platform" type="Hardware"/>
+        <xs:element name="Interface" type="Hardware"/>
+        <xs:element name="Protocol" type="Hardware"/>
+        <xs:element name="Device" type="Hardware"/>
+        <xs:element name="Partner" type="Hardware"/>
+        <xs:element name="Signal" type="Signal"/>
+        <xs:element name="Block" type="Block"/>
+      </xs:choice>
+      <xs:attribute name="FormatVers" type="xs:positiveInteger" use="required"/>
+    </xs:complexType>
+    <xs:unique name="oneTypeOneUuid"><xs:selector xpath="*|*/Signal"/><xs:field xpath="@Uuid"/></xs:unique>
+  </xs:element>
+</xs:schema>

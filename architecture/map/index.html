@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>STIx architecture map</title>
+<meta name="claude:search" content="Interactive architecture map of the STIx home and industrial automation product. Browse product parts, nine domains, their components, fourteen flows, contracts, decisions, roadmap and current code. Filter by stage, status and domain, search by name or ID, and read the full documents. White page with emerald and pink blocks; a software architecture explorer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0a0a0a,#eefaf4);--soft:light-dark(#4b4f4d,#a9beb4);--line:light-dark(#d5dad7,#24463a);
+--green:light-dark(#00a86b,#00b574);--deep:light-dark(#00663f,#7ce8bd);--onGreen:#04140d;--mint:light-dark(#dff6ec,#0b2f22);--pink:light-dark(#ffd6e0,#5b2433);--card:light-dark(#fff,#082218)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0 0 .5em;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,48px)}h2{font-size:26px;margin-top:1.5em}h3{font-size:19px;margin-top:1.3em}
+p{margin:0 0 1em;max-width:70ch}a{color:var(--deep)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--green);color:var(--onGreen)}
+header .w{padding-block:26px 0}
+header h1{margin:0 0 6px}header p{max-width:62ch;margin:0 0 18px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:inherit;text-decoration:none;font-weight:600;padding:10px 14px;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+#bar{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:10px;padding-block:16px}
+#bar label{display:grid;gap:3px;font-size:14px;color:var(--soft)}
+#bar input,#bar select{height:44px;border:1px solid var(--soft);background:var(--card);color:var(--ink);padding:0 10px;font-size:16px;width:100%;border-radius:0}
+main{padding-block:10px 70px}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:0 0 18px;padding:0;list-style:none}
+.key span{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:start}
+.box{background:var(--mint);padding:14px}
+.box h3{margin:0 0 2px}.box>p{font-size:14px;color:var(--soft);margin:0 0 10px}
+.a{grid-column:span 2}.b{grid-column:span 3}.c{grid-column:span 6}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px}
+.p{display:block;width:100%;text-align:left;border:1.5px solid var(--deep);background:var(--card);color:var(--ink);padding:8px 10px;min-height:44px;cursor:pointer;font-size:15px;line-height:1.25;border-radius:0}
+.p small{display:block;font-size:13px;opacity:.8}
+.EXISTENT{background:var(--green);color:var(--onGreen);border-color:var(--green)}
+.WIP{background:linear-gradient(90deg,var(--green) 6px,var(--card) 6px);padding-left:16px}
+.VIITOR{border-style:dashed;border-color:var(--soft)}
+.BLOCAT{background:var(--pink);border-color:var(--pink)}
+.p:hover{outline:2px solid var(--ink)}
+.dom{display:grid;gap:12px}
+.dom .box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px}
+.dom .box p{font-size:15px;margin:4px 0 8px}
+.link{background:none;border:0;padding:0;font-weight:800;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.flow{border-top:2px solid var(--ink);padding:14px 0 20px}
+.flow ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:10px 0 0;padding:0}
+.flow li{flex:1 1 170px;max-width:260px;background:var(--mint);padding:8px 10px;font-size:14px;line-height:1.35}
+.flow li.actor{background:var(--pink)}.flow li b{display:block}
+.rows{display:grid;gap:0}.rows>div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,1fr);gap:18px;border-top:1px solid var(--line);padding:12px 0}
+.rows>div b{font-weight:800}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:0 0 20px}
+.docs a{background:var(--mint);color:var(--ink);padding:14px;font-weight:600;min-height:44px}
+.none{padding:30px;background:var(--mint)}
+aside{position:fixed;inset:0 0 0 auto;width:min(460px,100%);background:var(--bg);border-left:2px solid var(--ink);padding:20px;overflow-y:auto;z-index:5}
+aside[hidden]{display:none}
+aside h2{margin:.2em 0 .4em}aside dt{font-weight:800;margin-top:14px}aside dd{margin:2px 0 0}
+aside ul{margin:0;padding-left:18px}
+.close{float:right;height:44px;padding:0 14px;border:1.5px solid var(--ink);background:none;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips a{border:1px solid var(--deep);padding:5px 9px;text-decoration:none;color:var(--ink);font-size:14px}
+.st{display:flex;gap:8px;flex-wrap:wrap}.st span{background:var(--mint);padding:4px 10px;font-weight:600}
+.read{max-width:980px}.read table{border-collapse:collapse;font-size:15px;min-width:min(680px,170vw)}
+.read .t{overflow-x:auto;margin:0 0 1.2em}
+.read th,.read td{border-bottom:1px solid var(--line);padding:8px 14px 8px 0;text-align:left;vertical-align:top}
+.read code{overflow-wrap:anywhere;background:var(--mint);padding:1px 4px}.read pre{overflow-x:auto;background:var(--mint);padding:14px}
+.dia{overflow-x:auto;background:var(--card);border:1px solid var(--line);padding:12px;margin:0 0 1.2em}.dia svg{display:block;margin:auto;height:auto}
+.wide{min-width:760px}
+@media(min-width:1100px){body.open .w{margin-inline:0;max-width:calc(100% - 460px)}body.open header{padding-right:0}}
+@media(max-width:900px){.map{grid-template-columns:minmax(0,1fr)}.map>*{grid-column:auto}.dom .box{grid-template-columns:minmax(0,1fr);gap:6px}#bar{grid-template-columns:1fr 1fr}#bar label:first-child,#bar label:last-child{grid-column:span 2}.rows>div{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(max-width:600px){header p{display:none}.set{grid-template-columns:1fr 1fr}.flow li{max-width:none;flex-basis:100%}}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>STIx architecture</h1>
+<p>Select a piece to see its purpose, owner, connections and status. Every statement comes from the architecture documents.</p>
+<nav id="nav" aria-label="Main"></nav></div></header>
+<div class="w">
+<form id="bar" role="search">
+<label>Search name or ID<input id="q" type="search" placeholder="P03.C04, FR-016, callback"></label>
+<label>Stage<select id="fs"><option value="">All</option><option value="mvp">MVP</option><option value="future">Future</option></select></label>
+<label>Code<select id="fe"><option value="">All</option><option value="yes">Existing or started</option><option value="no">Target only</option></select></label>
+<label>Domain<select id="fd"><option value="">All domains</option></select></label>
+</form>
+<main id="main" tabindex="-1"><p>Loading the architecture…</p></main>
+</div>
+<aside id="side" aria-label="Details" hidden></aside>
+<script src="data.js"></script>
+<script src="vendor/marked.umd.js"></script>
+<script src="vendor/mermaid.min.js"></script>
+<script>
+{
+const X=window.STIX,$=i=>document.getElementById(i);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const VIEWS=[['product','Product'],['system','System Design'],['domains','Domains'],['flows','Flows'],['delivery','Delivery'],['decisions','Decisions'],['current','Current Implementation']];
+const LABEL={EXISTENT:'Exists in code','ÎN LUCRU':'Started','URMEAZĂ':'Next, MVP',VIITOR:'Future',BLOCAT:'Blocked by a decision'};
+const low=k=>LABEL[k][0].toLowerCase()+LABEL[k].slice(1);
+const cls=d=>d==='ÎN LUCRU'?'WIP':d==='URMEAZĂ'?'NEXT':d;
+const hash=id=>'#'+id.toLowerCase().replace('.','-');
+const docHash=p=>'#doc-'+p.replace(/\.md$/,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
+const byHash={},docBy={};
+for(const k of ['domains','components','flows','contracts'])for(const id in X[k])byHash[hash(id)]=[k,id];
+for(const p in X.docs)docBy[docHash(p)]=p;
+const C=Object.entries(X.components),chip=id=>{const o=X.components[id]||X.domains[id]||X.flows[id]||X.contracts[id];return o?`<a href="${hash(id)}">${id} ${E(o.name)}</a>`:''};
+const chips=a=>a.length?`<div class="chips">${a.map(chip).join('')}</div>`:'None named';
+let view='product';
+
+function words(id,o){return (id+' '+o.name+' '+(o.purpose||o.goal||'')+' '+(o.reqs||[]).join(' ')+' '+(o.container||'')+' '+(o.steps||[]).map(s=>s.who+s.action).join(' ')+' '+(o.capabilities||[]).join(' ')).toLowerCase()}
+function hit(id,o){return !$('q').value.trim()||$('q').value.trim().toLowerCase().split(/\s+/).every(w=>words(id,o).includes(w))}
+function okC([id,c]){const s=$('fs').value,e=$('fe').value,d=$('fd').value,ex=['EXISTENT','ÎN LUCRU'].includes(c.delivery);
+ return hit(id,c)&&(!s||c.stage===s)&&(!e||(e==='yes')===ex)&&(!d||c.domain===d)}
+function okF([id,f]){const s=$('fs').value,d=$('fd').value;
+ return hit(id,f)&&(!s||(s==='future')===f.future||(s==='future'&&/post-MVP/.test(f.stage)))&&(!d||f.domains.includes(d))&&$('fe').value!=='yes'}
+const btn=([id,c])=>`<button class="p ${cls(c.delivery)}" data-go="${hash(id)}" title="${E(LABEL[c.delivery])}">${E(c.name)}<small>${id}, ${E(low(c.delivery))}</small></button>`;
+const key=()=>`<ul class="key">${Object.entries(LABEL).map(([k,v])=>`<li><span class="p ${cls(k)}" style="padding:0;min-height:0"></span>${v}: ${X.nC[k]||0}</li>`).join('')}</ul>`;
+X.nC={};for(const[,c]of C)X.nC[c.delivery]=(X.nC[c.delivery]||0)+1;
+const none=n=>`<p class="none">Nothing matches these filters. <button class="link" data-clear>Clear the filters</button></p>`;
+const docs=part=>`<div class="docs">${Object.entries(X.docs).filter(([,d])=>d.part===part).map(([p,d])=>`<a href="${docHash(p)}">${E(d.title.replace(/^STIx Automation — /,''))}</a>`).join('')}</div>`;
+const PLACES=[['STIx Studio','Desktop application for the installer','b'],['Core Gateway','On the controller: connections, login and publishing','b'],['Core Runtime','On the controller: executes the automation','b'],['STIx View Web','In the browser','b',['STIx View Web','STIx View native']],['Cloud Services','Later, optional','b'],['STIx Link','Later, separate from Cloud','b']];
+
+function mapView(){
+ const list=C.filter(okC);
+ const html=PLACES.map(([n,t,c,also])=>{const L=list.filter(([,x])=>(also||[n]).some(a=>x.container.startsWith(a)));
+  return L.length?`<section class="box ${c}"><h3>${n==='STIx View Web'?'STIx View':n}</h3><p>${t}</p><div class="set">${L.map(btn).join('')}</div></section>`:''}).join('');
+ return html?`<div class="map">${html}</div>`:none()}
+
+const V={
+ product:()=>`<h2 style="margin-top:0">Where each component runs</h2>${key()}${mapView()}<h2>Product documents</h2>${docs('product')}`,
+ system:()=>`<h2 style="margin-top:0">Containers and their connections</h2><div id="sysdia"></div><h2>System design documents</h2>${docs('system')}<h2>Contracts between the parts</h2><div class="rows">${Object.entries(X.contracts).filter(([id,c])=>hit(id,c)&&(!$('fd').value||c.domain===$('fd').value)).map(([id,c])=>`<div><a href="${hash(id)}"><b>${id}</b></a><span><b>${E(c.name)}</b><br>${E(c.between)}</span><span>${E(c.status)}</span></div>`).join('')||none()}</div>`,
+ domains:()=>{const L=C.filter(okC);const h=Object.entries(X.domains).map(([id,d])=>{const m=L.filter(([,c])=>c.domain===id);
+  return m.length?`<section class="box"><div><button class="link" data-go="${hash(id)}">${id} ${E(d.name)}</button><p>${E(d.purpose)}</p><p>${E(d.stage)}</p></div><div class="set">${m.map(btn).join('')}</div></section>`:''}).join('');
+  return `<h2 style="margin-top:0">Nine domains, each with one owner for its data</h2>${key()}${h?`<div class="dom">${h}</div>`:none()}`},
+ flows:()=>`<h2 style="margin-top:0">What happens from start to end</h2><p>Green steps are done by STIx. Pink steps are done by a person.</p>${$('fe').value==='yes'?'<p class="none">No flow is complete in the code yet.</p>':Object.entries(X.flows).filter(okF).map(([id,f])=>`<section class="flow"><button class="link" data-go="${hash(id)}">${id} ${E(f.name)}</button> <span>${E(f.stage)}</span><br>${E(f.goal)}<ol>${f.steps.map((s,i)=>`<li class="${s.comp?'':'actor'}"><b>${i+1}. ${E(s.who.replace(/^P\d\d\.C\d\d /,''))}</b>${E(s.action)}</li>`).join('')}</ol></section>`).join('')||none()}`,
+ delivery:()=>`<h2 style="margin-top:0">Seven stages to the MVP</h2>${key()}<div class="rows">${X.stages.map(s=>`<div><b>${E(s.name)}</b><span>${E(s.build)}</span><span>${E(s.demo)}</span></div>`).join('')}</div><h2>Delivery documents</h2>${docs('delivery')}`,
+ decisions:()=>`<h2 style="margin-top:0">${X.decisions.length} questions need the owner</h2><div class="rows">${X.decisions.filter(d=>hit(d.id,{name:d.text,purpose:d.proposal})).map(d=>`<div><span><b>${d.id}</b><br>Needed before ${E(d.before[0].toLowerCase()===d.before[0]?d.before:d.before.replace(/^Stage/,'stage'))}</span><b>${E(d.text)}</b><span>Recommended: ${E(d.proposal)}</span></div>`).join('')}</div><h2>Decision records</h2><div class="rows">${X.records.map(r=>`<div><a href="${docHash(r.doc)}"><b>${r.id}</b></a><b>${E(r.text)}</b><span>${E(r.status)}</span></div>`).join('')}</div><h2>Decision documents</h2>${docs('decisions')}`,
+ current:()=>`<h2 style="margin-top:0">Studio exists; the other parts have no code yet</h2><div class="set">${C.filter(([,c])=>['EXISTENT','ÎN LUCRU'].includes(c.delivery)).map(btn).join('')}</div><h2>Findings in the code</h2><div class="rows">${X.findings.map(f=>`<div><b>${f.id}</b><span>${E(f.text)}</span><span>${E(f.effect)}</span></div>`).join('')}</div><h2>Documents</h2>${docs('current')}<h2>Earlier documents, kept for reference</h2>${docs('earlier')}`
+};
+
+let mm=0;
+async function diagrams(root){
+ const dark=getComputedStyle(document.documentElement).colorScheme==='dark'||(getComputedStyle(document.documentElement).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);
+ mermaid.initialize({startOnLoad:false,theme:dark?'dark':'neutral',securityLevel:'strict',fontFamily:'Schibsted Grotesk, sans-serif'});
+ for(const el of root.querySelectorAll('[data-dia]')){const src=el.dataset.dia;
+  try{const r=await mermaid.render('m'+(++mm),src);el.innerHTML=r.svg;const vb=el.querySelector('svg').viewBox.baseVal;if(vb.width>620)el.querySelector('svg').classList.add('wide')}catch(e){el.textContent=src;el.dataset.failed=1}}
+}
+function render(path,anchor){
+ const d=X.docs[path],base=path.split('/').slice(0,-1);
+ $('main').innerHTML='<div class="read">'+marked.parse(d.text)+'</div>';const r=$('main').firstChild;
+ r.querySelectorAll('table').forEach(t=>{const w=document.createElement('div');w.className='t';t.replaceWith(w);w.append(t)});
+ r.querySelectorAll('h1,h2,h3').forEach(h=>h.dataset.s=h.textContent.toLowerCase().replace(/[^\p{L}\p{N}_\s-]/gu,'').replace(/\s/g,'-'));
+ r.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(/^[a-z]+:/.test(h))return;const[f,an]=h.split('#');const p=[...base];
+  if(f)for(const s of f.split('/'))s==='..'&&p.length&&p.at(-1)!=='..'?p.pop():s!=='.'&&p.push(s);
+  const t=f?p.join('/'):path;if(X.docs[t]){a.href=docHash(t);if(an)a.dataset.an=an}else{a.replaceWith(...a.childNodes)}});
+ r.querySelectorAll('code.language-mermaid').forEach(c=>{const v=document.createElement('div');v.className='dia';v.dataset.dia=c.textContent;c.parentNode.replaceWith(v)});
+ r.querySelectorAll('img').forEach(i=>i.remove());
+ diagrams(r).then(()=>{if(anchor)r.querySelector(`[data-s="${CSS.escape(anchor)}"]`)?.scrollIntoView()});
+}
+function draw(){
+ $('main').innerHTML=V[view]();
+ if(view==='system'){const s=X.docs['01-system-design/containers.md'].text.match(/```mermaid\n([\s\S]*?)```/)[1];const v=$('sysdia');v.className='dia';v.dataset.dia=s;diagrams($('main'))}
+}
+const dl=a=>'<dl>'+a.filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>';
+const src=p=>`<a href="${docHash(p)}">${E(X.docs[p].title)}</a>`;
+function panel(kind,id){
+ const o=X[kind][id];let b='';
+ if(kind==='components')b=dl([['Purpose',E(o.purpose)],['Runs in',E(o.container)],['Domain and owner',chips([o.domain])],['Architecture status',E(o.arch)],['Delivery status',E(o.delivery+', '+low(o.delivery))],['Stage',o.stage==='mvp'?'MVP':'Future'],['Works with',chips(o.related)],['Flows',chips(o.flows)],['Contracts',chips(o.contracts)],['Requirements','<ul>'+o.reqs.map(r=>`<li><b>${r}</b> ${E(X.requirements[r].text)}</li>`).join('')+'</ul>'],['Source',src(o.doc)]]);
+ if(kind==='domains'){const m=C.filter(([,c])=>c.domain===id);b=dl([['Purpose',E(o.purpose)],['Stage',E(o.stage)],['Architecture status','Boundary CONFIRMED, component design PROPOSED'],['Delivery status',Object.keys(LABEL).map(k=>[k,m.filter(([,c])=>c.delivery===k).length]).filter(x=>x[1]).map(([k,n])=>`${n} ${low(k)}`).join(', ')],['Capabilities','<ul>'+o.capabilities.map(c=>`<li>${E(c)}</li>`).join('')+'</ul>'],['Components',`<div class="set">${m.map(btn).join('')}</div>`],['Flows',chips(o.flows)],['Contracts',chips(o.contracts)],['Main risk',E(o.risk)],['Source',src(o.doc)]])}
+ if(kind==='flows')b=dl([['Result',E(o.goal)],['Stage',E(o.stage)],['Architecture status','Name and result CONFIRMED, steps PROPOSED'],['Delivery status',o.future?'Future':'Target; not complete in the code'],['Domains',chips(o.domains)],['Components',chips([...new Set(o.steps.map(s=>s.comp).filter(Boolean))])],['Contracts',chips([...new Set(o.steps.map(s=>s.contract).filter(Boolean))].sort())],['Source',src(o.doc)]]);
+ if(kind==='contracts')b=dl([['Between',E(o.between)],['Owner',chips([o.domain])],['Content',E(o.purpose)],['Errors to define',E(o.errors)],['Status',E(o.status)],['Flows',chips(o.flows)],['Source',src(o.doc)]]);
+ $('side').innerHTML=`<button class="close" data-close>Close</button><b>${id}</b><h2>${E(o.name)}</h2>`+b;
+ $('side').hidden=false;$('side').scrollTop=0;document.body.classList.add('open')}
+function shut(){$('side').hidden=true;document.body.classList.remove('open')}
+let shown='',pend='';
+function route(){
+ const h=location.hash||'#product';
+ if(byHash[h]){if(!shown){draw();shown=view}panel(...byHash[h]);return}
+ shut();
+ if(docBy[h]){const p=docBy[h];view=VIEWS.some(v=>v[0]===X.docs[p].part)?X.docs[p].part:'current';render(p,pend);shown=h;$('bar').hidden=true;$('bar').style.display='none'}
+ else{const n=h.slice(1);view=V[n]?n:'product';if(shown!==view){draw();shown=view}$('bar').style.display=''}
+ $('nav').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}"${k===view?' aria-current="page"':''}>${n}</a>`).join('');
+ {const n=$('nav'),a=n.querySelector('[aria-current]');if(a)n.scrollLeft=a.offsetLeft-n.offsetLeft-20}
+ if(!pend&&docBy[h])scrollTo(0,0);pend='';
+}
+$('fd').innerHTML+=Object.entries(X.domains).map(([id,d])=>`<option value="${id}">${id} ${E(d.name)}</option>`).join('');
+$('nav').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}"${k===view?' aria-current="page"':''}>${n}</a>`).join('');
+$('bar').addEventListener('input',draw);$('bar').addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-close],[data-clear],a[data-an]');if(!t)return;
+ if(t.dataset.go)location.hash=t.dataset.go;
+ if(t.dataset.an){pend=t.dataset.an;if(t.getAttribute('href')===location.hash){e.preventDefault();$('main').querySelector(`[data-s="${CSS.escape(pend)}"]`)?.scrollIntoView();pend=''}}
+ if('clear'in t.dataset){for(const i of['q','fs','fe','fd'])$(i).value='';draw()}
+ if('close'in t.dataset)location.hash=shown.startsWith('#')?shown:'#'+shown});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('side').hidden)location.hash=shown.startsWith('#')?shown:'#'+shown});
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget of the Switch block. STIx's own widgets use the same format as all others. Format 1 (PROPOSED). -->
+<Widget FormatVers="1" Title="Switch">
+    <Card>
+        <Toggle Port="O" Command="Set" />
+    </Card>
+</Widget>

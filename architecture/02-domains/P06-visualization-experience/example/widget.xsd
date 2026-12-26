@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- STIx widget format 1, PROPOSED. check_widget.py also checks a widget against its block and its picture. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="FileName"><xs:restriction base="xs:string"><xs:pattern value="[A-Za-z0-9_\-]+(\.[A-Za-z0-9_\-]+)+"/></xs:restriction></xs:simpleType>
+
+  <!-- Port shows a value of the block. State shows a value that the script returned. -->
+  <xs:attributeGroup name="Shows">
+    <xs:attribute name="Port" type="xs:string"/>
+    <xs:attribute name="State" type="xs:NCName"/>
+    <xs:attribute name="Title" type="xs:string"/>
+  </xs:attributeGroup>
+  <!-- Command goes to the block. Event goes to the script first. -->
+  <xs:attributeGroup name="Acts">
+    <xs:attribute name="Command" type="xs:NCName"/>
+    <xs:attribute name="Event" type="xs:NCName"/>
+  </xs:attributeGroup>
+  <xs:complexType name="Display"><xs:attributeGroup ref="Shows"/></xs:complexType>
+  <xs:complexType name="Control"><xs:attributeGroup ref="Shows"/><xs:attributeGroup ref="Acts"/></xs:complexType>
+  <xs:complexType name="Range">
+    <xs:complexContent><xs:extension base="Control">
+      <xs:attribute name="Min" type="xs:decimal"/><xs:attribute name="Max" type="xs:decimal"/><xs:attribute name="Step" type="xs:decimal"/>
+    </xs:extension></xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="Picture">
+    <xs:sequence>
+      <xs:element name="Bind" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="Part" type="xs:NCName" use="required"/>
+          <xs:attribute name="Property" use="required">
+            <xs:simpleType><xs:restriction base="xs:string">
+              <xs:enumeration value="X"/><xs:enumeration value="Y"/><xs:enumeration value="Rotation"/><xs:enumeration value="Scale"/>
+              <xs:enumeration value="Visible"/><xs:enumeration value="Opacity"/><xs:enumeration value="Color"/><xs:enumeration value="Text"/>
+            </xs:restriction></xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="Port" type="xs:string"/>
+          <xs:attribute name="State" type="xs:NCName"/>
+          <xs:attribute name="Animate" type="xs:nonNegativeInteger"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="File" type="FileName" use="required"/>
+    <xs:attributeGroup ref="Acts"/>
+  </xs:complexType>
+  <xs:complexType name="Group">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="Row" type="Group"/>
+      <xs:element name="Column" type="Group"/>
+      <xs:element name="Text" type="Display"/>
+      <xs:element name="Value" type="Display"/>
+      <xs:element name="Toggle" type="Control"/>
+      <xs:element name="Button" type="Control"/>
+      <xs:element name="Choice" type="Control"/>
+      <xs:element name="Slider" type="Range"/>
+      <xs:element name="Picture" type="Picture"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="Widget">
+    <xs:complexType>
+      <xs:sequence><xs:element name="Card" type="Group"/></xs:sequence>
+      <xs:attribute name="FormatVers" type="xs:positiveInteger" use="required"/>
+      <xs:attribute name="Title" type="xs:string" use="required"/>
+      <xs:attribute name="Script" type="FileName"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A widget with its own picture and script. Format 1 (PROPOSED). -->
+<Widget FormatVers="1" Title="Garage door" Script="GarageDoor.js">
+    <Card>
+        <Picture File="GarageDoor.svg" Event="tap">
+            <Bind Part="door" Property="Y" State="doorY" Animate="300" />
+            <Bind Part="lamp" Property="Visible" State="moving" />
+        </Picture>
+        <Row>
+            <Text State="text" />
+            <Button Title="Stop" Command="Stop" />
+        </Row>
+    </Card>
+</Widget>

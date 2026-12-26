@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Example descriptor, format 1 (PROPOSED). No code is needed: the Modbus device type reads the registers.
+    Registers: "Growatt Inverter Modbus RTU Protocol II", V1.39, for the MAX series.
+    Uuid values that begin with 00000000 are placeholders.
+-->
+<Descriptor FormatVers="1">
+    <Device Uuid="00000000-0000-0000-0000-000000000301" Type="Inv_Growatt" Title="Growatt MAX 100KTL3" Vers="1.0.0" Icon="icon.svg"
+            Needs="ModbusRtu" Base="00000000-0000-0000-0000-000000000300">
+        <Docs>Solar inverter of the MAX series, connected with RS485.</Docs>
+
+        <!-- Decided by the author; the installer cannot change these. -->
+        <Fixed MinRequestInterval="850" MaxRegsPerRead="125" WordOrder="HighFirst" />
+
+        <!-- What the installer can enter in Settings. -->
+        <Setting Name="UnitId" Title="Modbus address" DataType="Int" Default="1" Min="1" Max="254" />
+        <Setting Name="PowerNominal" Title="Nominal power" DataType="Int" Default="100000" Min="1" Unit="W" />
+        <Setting Name="PollInterval" Title="Time between readings" DataType="Int" Default="1000" Min="850" Unit="ms" />
+
+        <Signal Uuid="00000000-0000-0000-0000-000000000410" Type="Status" Title="Status" IoType="In" DataType="Enum">
+            <Fixed Function="4" Register="0" Format="U16" />
+            <Option Value="0" Title="Waiting" />
+            <Option Value="1" Title="Normal" />
+            <Option Value="3" Title="Fault" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000411" Type="InputPower" Title="Solar input power" IoType="In" DataType="Float" Unit="W">
+            <Fixed Function="4" Register="1" Format="U32" Scale="0.1" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000405" Type="ActivePower" Title="Active power" IoType="In" DataType="Float" Unit="W">
+            <Fixed Function="4" Register="35" Format="U32" Scale="0.1" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000412" Type="Frequency" Title="Grid frequency" IoType="In" DataType="Float" Unit="Hz">
+            <Fixed Function="4" Register="37" Format="U16" Scale="0.01" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000413" Type="EnergyToday" Title="Energy today" IoType="In" DataType="Float" Unit="kWh">
+            <Fixed Function="4" Register="53" Format="U32" Scale="0.1" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000414" Type="EnergyTotal" Title="Total energy" IoType="In" DataType="Float" Unit="kWh">
+            <Fixed Function="4" Register="55" Format="U32" Scale="0.1" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000415" Type="Temperature" Title="Inverter temperature" IoType="In" DataType="Float" Unit="°C">
+            <Fixed Function="4" Register="93" Format="U16" Scale="0.1" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000416" Type="FaultCode" Title="Fault code" IoType="In" DataType="Int">
+            <Fixed Function="4" Register="105" Format="U16" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000417" Type="PowerLimit" Title="Active power limit" IoType="Out" DataType="Int" Unit="%">
+            <Docs>0 to 100. The inverter also accepts 255, which means no limit.</Docs>
+            <Fixed Function="6" Register="3" Format="U16" />
+        </Signal>
+    </Device>
+</Descriptor>

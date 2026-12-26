@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- STIx project format 1, PROPOSED.
+     The element names are fixed. A new kind of interface, protocol, device, signal or block needs a
+     descriptor, but no change here. Settings accepts any content, because it belongs to its parent.
+     check_project.py also checks identities and references. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:simpleType name="Uuid">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Bool">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="true"/>
+      <xs:enumeration value="false"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Retain">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None"/>
+      <xs:enumeration value="RAM"/>
+      <xs:enumeration value="NVM"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="IoType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="In"/>
+      <xs:enumeration value="Out"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <!-- Seen from the controller that owns the variable: Out is given to others, In is received from one of them -->
+  <xs:simpleType name="Shared">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="In"/>
+      <xs:enumeration value="Out"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="DataType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Void"/>
+      <xs:enumeration value="Bool"/>
+      <xs:enumeration value="Int"/>
+      <xs:enumeration value="Float"/>
+      <xs:enumeration value="String"/>
+      <xs:enumeration value="Enum"/>
+      <xs:enumeration value="Date"/>
+      <xs:enumeration value="Custom"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Attributes shared by many elements -->
+  <xs:attributeGroup name="Named">
+    <xs:attribute name="IUuid" type="Uuid" use="required"/>
+    <xs:attribute name="Title" type="xs:string" use="required"/>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:attributeGroup>
+  <xs:attributeGroup name="Typed">
+    <xs:attribute name="Uuid" type="Uuid" use="required"/>
+    <xs:attribute name="Type" type="xs:string"/>
+    <xs:attributeGroup ref="Named"/>
+  </xs:attributeGroup>
+  <xs:attributeGroup name="Shown">
+    <xs:attribute name="Room" type="Uuid"/>
+    <xs:attribute name="Category" type="Uuid"/>
+    <xs:attribute name="ShowInView" type="Bool"/>
+  </xs:attributeGroup>
+  <xs:attributeGroup name="Position">
+    <xs:attribute name="Px" type="xs:int" use="required"/>
+    <xs:attribute name="Py" type="xs:int" use="required"/>
+  </xs:attributeGroup>
+
+  <xs:complexType name="Settings">
+    <xs:sequence>
+      <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:complexType>
+
+  <!-- Declarations -->
+  <xs:complexType name="Item">
+    <xs:attributeGroup ref="Named"/>
+  </xs:complexType>
+  <xs:complexType name="User">
+    <xs:attribute name="Group" type="Uuid"/>
+    <xs:attributeGroup ref="Named"/>
+  </xs:complexType>
+  <xs:complexType name="Package">
+    <xs:attribute name="Uuid" type="Uuid" use="required"/>
+    <xs:attribute name="Title" type="xs:string" use="required"/>
+    <xs:attribute name="Vers" type="xs:string" use="required"/>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:complexType>
+  <xs:complexType name="Variable">
+    <xs:attribute name="DataType" type="DataType" use="required"/>
+    <xs:attribute name="Default" type="xs:string"/>
+    <xs:attribute name="Shared" type="Shared"/>
+    <xs:attribute name="Unit" type="xs:string"/>
+    <xs:attributeGroup ref="Shown"/>
+    <xs:attributeGroup ref="Named"/>
+  </xs:complexType>
+
+  <!-- An operating mode, such as Night or Vacation. With a Period, the dates switch it. -->
+  <xs:complexType name="Period">
+    <xs:attribute name="From" type="xs:date" use="required"/>
+    <xs:attribute name="To" type="xs:date" use="required"/>
+    <xs:attribute name="EveryYear" type="Bool"/>
+  </xs:complexType>
+  <xs:complexType name="Mode">
+    <xs:sequence>
+      <xs:element name="Period" type="Period" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="Shared" type="Shared"/>
+    <xs:attribute name="ShowInView" type="Bool"/>
+    <xs:attributeGroup ref="Named"/>
+  </xs:complexType>
+
+  <!-- A push message to STIx View. SMS and calls are signals of a GSM Module in the hardware tree. -->
+  <xs:complexType name="PushNotification">
+    <xs:attribute name="Text" type="xs:string" use="required"/>
+    <!-- A user or a user group -->
+    <xs:attribute name="To" type="Uuid" use="required"/>
+    <xs:attribute name="Importance">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="Info"/><xs:enumeration value="Warning"/><xs:enumeration value="Alarm"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="Room" type="Uuid"/>
+    <xs:attribute name="Category" type="Uuid"/>
+    <xs:attributeGroup ref="Named"/>
+  </xs:complexType>
+
+  <!-- Hardware: Platform, Interface, Protocol, Device, Signal -->
+  <xs:complexType name="Platform">
+    <xs:sequence>
+      <xs:element name="Settings" type="Settings" minOccurs="0"/>
+      <xs:element name="Interface" type="Interface" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attributeGroup ref="Typed"/>
+  </xs:complexType>
+  <xs:complexType name="Interface">
+    <xs:sequence>
+      <xs:element name="Settings" type="Settings" minOccurs="0"/>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="Interface" type="Interface"/>
+        <xs:element name="Protocol" type="Protocol"/>
+        <xs:element name="Signal" type="Signal"/>
+      </xs:choice>
+    </xs:sequence>
+    <xs:attributeGroup ref="Typed"/>
+  </xs:complexType>
+  <xs:complexType name="Protocol">
+    <xs:sequence>
+      <xs:element name="Settings" type="Settings" minOccurs="0"/>
+      <xs:element name="Device" type="Device" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attributeGroup ref="Typed"/>
+  </xs:complexType>
+  <xs:complexType name="Device">
+    <xs:sequence>
+      <xs:element name="Settings" type="Settings" minOccurs="0"/>
+      <xs:element name="Signal" type="Signal" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <!-- Where the device came from. Studio uses it; Core does not need the template. -->
+    <xs:attribute name="Template" type="Uuid"/>
+    <xs:attribute name="TemplateVers" type="xs:string"/>
+    <xs:attributeGroup ref="Typed"/>
+  </xs:complexType>
+  <xs:complexType name="Signal">
+    <xs:sequence>
+      <xs:element name="Settings" type="Settings" minOccurs="0"/>
+    </xs:sequence>
+    <!-- The signal is a shared variable or mode of the partner -->
+    <xs:attribute name="Ref" type="Uuid"/>
+    <xs:attribute name="IoType" type="IoType" use="required"/>
+    <xs:attribute name="DataType" type="DataType" use="required"/>
+    <xs:attributeGroup ref="Shown"/>
+    <xs:attributeGroup ref="Typed"/>
+  </xs:complexType>
+
+  <!-- Another controller with its own project. Ref names that project. Only its shared variables are here. -->
+  <xs:complexType name="Partner">
+    <xs:sequence>
+      <xs:element name="Settings" type="Settings" minOccurs="0"/>
+      <xs:element name="Signal" type="Signal" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="Ref" type="Uuid" use="required"/>
+    <xs:attribute name="Room" type="Uuid"/>
+    <xs:attributeGroup ref="Typed"/>
+  </xs:complexType>
+
+  <!-- Program -->
+  <xs:attributeGroup name="Port">
+    <xs:attribute name="IUuid" type="Uuid" use="required"/>
+    <xs:attribute name="ShortName" type="xs:string" use="required"/>
+    <xs:attribute name="Visible" type="Bool"/>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:attributeGroup>
+  <xs:complexType name="Source">
+    <xs:attribute name="Ref" type="Uuid" use="required"/>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:complexType>
+  <xs:complexType name="Input">
+    <xs:sequence>
+      <xs:element name="Source" type="Source" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="Value" type="xs:string"/>
+    <xs:attributeGroup ref="Port"/>
+  </xs:complexType>
+  <xs:complexType name="Output">
+    <xs:attributeGroup ref="Port"/>
+  </xs:complexType>
+  <xs:complexType name="Block">
+    <xs:sequence>
+      <xs:element name="Settings" type="Settings" minOccurs="0"/>
+      <xs:element name="Input" type="Input" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="Output" type="Output" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="Retain" type="Retain"/>
+    <!-- Shortest time between two saves in ms, only with Retain="NVM". Without it: 1000. -->
+    <xs:attribute name="SaveInterval">
+      <xs:simpleType><xs:restriction base="xs:int"><xs:minInclusive value="100"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attributeGroup ref="Position"/>
+    <xs:attributeGroup ref="Shown"/>
+    <xs:attributeGroup ref="Typed"/>
+  </xs:complexType>
+  <!-- A signal, variable, mode or push notification on a page: one Output when it is read, one Input when it is written -->
+  <xs:complexType name="ValueRef">
+    <xs:choice>
+      <xs:element name="Output" type="Output"/>
+      <xs:element name="Input" type="Input"/>
+    </xs:choice>
+    <xs:attribute name="IUuid" type="Uuid" use="required"/>
+    <xs:attribute name="Ref" type="Uuid" use="required"/>
+    <xs:attributeGroup ref="Position"/>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:complexType>
+  <xs:complexType name="Page">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="Block" type="Block"/>
+      <xs:element name="SignalRef" type="ValueRef"/>
+      <xs:element name="VariableRef" type="ValueRef"/>
+      <xs:element name="ModeRef" type="ValueRef"/>
+      <xs:element name="PushNotificationRef" type="ValueRef"/>
+    </xs:choice>
+    <xs:attributeGroup ref="Named"/>
+  </xs:complexType>
+
+  <xs:element name="Project">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Settings" type="Settings" minOccurs="0"/>
+        <xs:element name="Packages" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="Package" type="Package" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="Rooms" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="Room" type="Item" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="Categories" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="Category" type="Item" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="UserGroups" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="UserGroup" type="Item" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="Users" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="User" type="User" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="Variables" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="Variable" type="Variable" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="Modes" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="Mode" type="Mode" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="PushNotifications" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="PushNotification" type="PushNotification" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="Platform" type="Platform"/>
+        <xs:element name="Partners" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="Partner" type="Partner" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="Program" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="Page" type="Page" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="FormatVers" type="xs:positiveInteger" use="required"/>
+      <xs:attribute name="Revision" type="Uuid" use="required"/>
+      <xs:attribute name="CDate" type="xs:dateTime"/>
+      <xs:attribute name="MDate" type="xs:dateTime"/>
+      <xs:attributeGroup ref="Named"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

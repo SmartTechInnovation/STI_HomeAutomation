@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Example device template, format 1 (PROPOSED). It is a normal Device from a project, without the
+    values that belong to one site: no IUuid, Label, Enabled, UnitId, Room, Category or ShowInView.
+    Uuid values that begin with 00000000 are placeholders.
+-->
+<Template FormatVers="1" Uuid="01a14f00-7a10-7c01-8a01-3a5c9e377a10" Title="Growatt MAX 100KTL3" Vers="1.0.0" Needs="Modbus" Manufacturer="Growatt" Model="MAX 100KTL3" Source="Growatt Inverter Modbus RTU Protocol II, V1.39">
+    <Docs>Solar inverter of the MAX series. Not yet tested on a real inverter.</Docs>
+    <Device Uuid="00000000-0000-0000-0000-000000000300" Title="Growatt MAX 100KTL3" Type="ModbusDevice">
+        <Settings MinRequestInterval="850" PollInterval="1000" MaxRegsPerRead="125" WordOrder="HighFirst" />
+        <Signal Uuid="00000000-0000-0000-0000-000000000404" Title="Status" Type="ModbusInput" IoType="In" DataType="Enum">
+            <Settings Function="4" Register="0" Format="U16">
+                <Option Value="0" Title="Waiting" />
+                <Option Value="1" Title="Normal" />
+                <Option Value="3" Title="Fault" />
+            </Settings>
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000404" Title="Solar input power" Type="ModbusInput" IoType="In" DataType="Float">
+            <Settings Function="4" Register="1" Format="U32" Scale="0.1" Unit="W" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000404" Title="Active power" Type="ModbusInput" IoType="In" DataType="Float">
+            <Settings Function="4" Register="35" Format="U32" Scale="0.1" Unit="W" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000404" Title="Grid frequency" Type="ModbusInput" IoType="In" DataType="Float">
+            <Settings Function="4" Register="37" Format="U16" Scale="0.01" Unit="Hz" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000404" Title="Energy today" Type="ModbusInput" IoType="In" DataType="Float">
+            <Settings Function="4" Register="53" Format="U32" Scale="0.1" Unit="kWh" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000404" Title="Total energy" Type="ModbusInput" IoType="In" DataType="Float">
+            <Settings Function="4" Register="55" Format="U32" Scale="0.1" Unit="kWh" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000404" Title="Inverter temperature" Type="ModbusInput" IoType="In" DataType="Float">
+            <Settings Function="4" Register="93" Format="U16" Scale="0.1" Unit="°C" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000404" Title="Fault code" Type="ModbusInput" IoType="In" DataType="Int">
+            <Settings Function="4" Register="105" Format="U16" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000406" Title="Active power limit" Type="ModbusOutput" IoType="Out" DataType="Int">
+            <Settings Function="6" Register="3" Format="U16" Unit="%" Min="0" Max="100" />
+        </Signal>
+    </Device>
+</Template>

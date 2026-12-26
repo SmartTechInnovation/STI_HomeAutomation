@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The plant room of the example hotel. It has its own hardware and program, and the guest rooms are its partners. -->
+<Project IUuid="01a14f10-0001-7025-805b-3a5d9e3779b1" FormatVers="1" Revision="01a14f10-0002-704a-80b6-3a5e3c6ef362" Title="Plant room" CDate="2026-12-26T17:00:00" MDate="2026-12-26T17:00:00">
+    <Settings Language="EN" Timezone="Europe/Chisinau" />
+    <Packages>
+        <Package Uuid="01a14f10-0003-706f-8111-3a5edaa66d13" Title="STIx Standard" Vers="1.0.0" />
+    </Packages>
+    <Rooms>
+        <Room IUuid="01a14f10-0004-7094-816c-3a5f78dde6c4" Title="Plant room" />
+    </Rooms>
+    <Modes>
+        <Mode IUuid="01a14f10-0005-70b9-81c7-3a6017156075" Title="Vacation" />
+    </Modes>
+    <Platform Uuid="00000000-0000-0000-0000-000000000108" IUuid="01a14f10-0008-7128-82d8-3a61f1bbcd88" Title="CM4-Sensing">
+        <Interface Uuid="00000000-0000-0000-0000-000000000102" IUuid="01a14f10-0009-714d-8333-3a628ff34739" Title="Controller pins" Type="Gpio">
+            <Signal Uuid="00000000-0000-0000-0000-000000000402" IUuid="01a14f10-0006-70de-8222-3a60b54cda26" Title="Heating pump" Type="DigitalOutput" IoType="Out" DataType="Bool">
+                <Settings Pin="17" />
+            </Signal>
+            <Signal Uuid="00000000-0000-0000-0000-000000000401" IUuid="01a14f10-0007-7103-827d-3a61538453d7" Title="Boiler ready" Type="DigitalInput" IoType="In" DataType="Bool">
+                <Settings Pin="27" />
+            </Signal>
+        </Interface>
+    </Platform>
+    <!-- Scanning a partner creates its signals. What the room gives is an input here, and the other way round. -->
+    <Partners>
+        <Partner Uuid="00000000-0000-0000-0000-000000000303" IUuid="01a14f10-000a-7172-838e-3a632e2ac0ea" Title="Room 101" Type="StixController" Ref="01a14f10-000b-7197-83e9-3a63cc623a9b">
+            <Settings Address="192.168.1.101" PublishInterval="200" LostAfter="5000" />
+            <Signal Uuid="00000000-0000-0000-0000-000000000407" IUuid="01a14f10-000c-71bc-8444-3a646a99b44c" Title="Heat request" Type="SharedInput" IoType="In" DataType="Bool" Ref="01a14f10-000d-71e1-849f-3a6508d12dfd" />
+            <Signal Uuid="00000000-0000-0000-0000-000000000408" IUuid="01a14f10-000e-7206-84fa-3a65a708a7ae" Title="Heating available" Type="SharedOutput" IoType="Out" DataType="Bool" Ref="01a14f10-000f-722b-8555-3a664540215f" />
+            <Signal Uuid="00000000-0000-0000-0000-000000000408" IUuid="01a14f10-0010-7250-85b0-3a66e3779b10" Title="Vacation" Type="SharedOutput" IoType="Out" DataType="Bool" Ref="01a14f10-0011-7275-860b-3a6781af14c1" />
+        </Partner>
+        <Partner Uuid="00000000-0000-0000-0000-000000000303" IUuid="01a14f10-0012-729a-8666-3a681fe68e72" Title="Room 102" Type="StixController" Ref="01a14f10-0013-72bf-86c1-3a68be1e0823">
+            <Settings Address="192.168.1.102" PublishInterval="200" LostAfter="5000" />
+            <Signal Uuid="00000000-0000-0000-0000-000000000407" IUuid="01a14f10-0014-72e4-871c-3a695c5581d4" Title="Heat request" Type="SharedInput" IoType="In" DataType="Bool" Ref="01a14f10-0015-7309-8777-3a69fa8cfb85" />
+            <Signal Uuid="00000000-0000-0000-0000-000000000408" IUuid="01a14f10-0016-732e-87d2-3a6a98c47536" Title="Heating available" Type="SharedOutput" IoType="Out" DataType="Bool" Ref="01a14f10-0017-7353-882d-3a6b36fbeee7" />
+            <Signal Uuid="00000000-0000-0000-0000-000000000408" IUuid="01a14f10-0018-7378-8888-3a6bd5336898" Title="Vacation" Type="SharedOutput" IoType="Out" DataType="Bool" Ref="01a14f10-0019-739d-88e3-3a6c736ae249" />
+        </Partner>
+    </Partners>
+    <Program>
+        <Page IUuid="01a14f10-0034-7784-827c-3a7d2344b7f4" Title="Heating">
+            <SignalRef IUuid="01a14f10-001b-73e7-8999-3a6dafd9d5ab" Ref="01a14f10-000c-71bc-8444-3a646a99b44c" Px="40" Py="80">
+                <Output IUuid="01a14f10-001a-73c2-893e-3a6d11a25bfa" ShortName="Val" />
+            </SignalRef>
+            <SignalRef IUuid="01a14f10-001d-7431-8a4f-3a6eec48c90d" Ref="01a14f10-0014-72e4-871c-3a695c5581d4" Px="40" Py="160">
+                <Output IUuid="01a14f10-001c-740c-89f4-3a6e4e114f5c" ShortName="Val" />
+            </SignalRef>
+            <Block Uuid="00000000-0000-0000-0000-000000000503" IUuid="01a14f10-001e-7456-8aaa-3a6f8a8042be" Title="Any room needs heat" Type="Or" Px="320" Py="80">
+                <Input IUuid="01a14f10-001f-747b-8b05-3a7028b7bc6f" ShortName="I">
+                    <Source Ref="01a14f10-001a-73c2-893e-3a6d11a25bfa" />
+                    <Source Ref="01a14f10-001c-740c-89f4-3a6e4e114f5c" />
+                </Input>
+                <Output IUuid="01a14f10-0020-74a0-8b60-3a70c6ef3620" ShortName="O" />
+            </Block>
+            <SignalRef IUuid="01a14f10-0022-74ea-8c16-3a72035e2982" Ref="01a14f10-0006-70de-8222-3a60b54cda26" Px="640" Py="80">
+                <Input IUuid="01a14f10-0021-74c5-8bbb-3a716526afd1" ShortName="Val">
+                    <Source Ref="01a14f10-0020-74a0-8b60-3a70c6ef3620" />
+                </Input>
+            </SignalRef>
+            <SignalRef IUuid="01a14f10-0024-7534-8ccc-3a733fcd1ce4" Ref="01a14f10-0007-7103-827d-3a61538453d7" Px="40" Py="480">
+                <Output IUuid="01a14f10-0023-750f-8c71-3a72a195a333" ShortName="Val" />
+            </SignalRef>
+            <SignalRef IUuid="01a14f10-0026-757e-8d82-3a747c3c1046" Ref="01a14f10-000e-7206-84fa-3a65a708a7ae" Px="640" Py="480">
+                <Input IUuid="01a14f10-0025-7559-8d27-3a73de049695" ShortName="Val">
+                    <Source Ref="01a14f10-0023-750f-8c71-3a72a195a333" />
+                </Input>
+            </SignalRef>
+            <SignalRef IUuid="01a14f10-0028-75c8-8e38-3a75b8ab03a8" Ref="01a14f10-0016-732e-87d2-3a6a98c47536" Px="640" Py="560">
+                <Input IUuid="01a14f10-0027-75a3-8ddd-3a751a7389f7" ShortName="Val">
+                    <Source Ref="01a14f10-0023-750f-8c71-3a72a195a333" />
+                </Input>
+            </SignalRef>
+        </Page>
+        <Page IUuid="01a14f10-0035-77a9-82d7-3a7dc17c31a5" Title="Modes">
+            <ModeRef IUuid="01a14f10-002f-76cb-80b5-3a7a0c2f577f" Ref="01a14f10-0005-70b9-81c7-3a6017156075" Px="40" Py="80">
+                <Output IUuid="01a14f10-002e-76a6-805a-3a796df7ddce" ShortName="Val" />
+            </ModeRef>
+            <SignalRef IUuid="01a14f10-0031-7715-816b-3a7b489e4ae1" Ref="01a14f10-0010-7250-85b0-3a66e3779b10" Px="640" Py="80">
+                <Input IUuid="01a14f10-0030-76f0-8110-3a7aaa66d130" ShortName="Val">
+                    <Source Ref="01a14f10-002e-76a6-805a-3a796df7ddce" />
+                </Input>
+            </SignalRef>
+            <SignalRef IUuid="01a14f10-0033-775f-8221-3a7c850d3e43" Ref="01a14f10-0018-7378-8888-3a6bd5336898" Px="640" Py="160">
+                <Input IUuid="01a14f10-0032-773a-81c6-3a7be6d5c492" ShortName="Val">
+                    <Source Ref="01a14f10-002e-76a6-805a-3a796df7ddce" />
+                </Input>
+            </SignalRef>
+            <Block Uuid="00000000-0000-0000-0000-000000000504" IUuid="01a14f10-0029-75ed-8e93-3a7656e27d59" Title="Vacation" Type="Switch" Retain="NVM" ShowInView="true" Px="40" Py="480">
+                <Input IUuid="01a14f10-002a-7612-8eee-3a76f519f70a" ShortName="Tgl">
+                </Input>
+                <Output IUuid="01a14f10-002b-7637-8f49-3a77935170bb" ShortName="O" />
+            </Block>
+            <ModeRef IUuid="01a14f10-002d-7681-8fff-3a78cfc0641d" Ref="01a14f10-0005-70b9-81c7-3a6017156075" Px="640" Py="480">
+                <Input IUuid="01a14f10-002c-765c-8fa4-3a783188ea6c" ShortName="Val">
+                    <Source Ref="01a14f10-002b-7637-8f49-3a77935170bb" />
+                </Input>
+            </ModeRef>
+        </Page>
+    </Program>
+</Project>

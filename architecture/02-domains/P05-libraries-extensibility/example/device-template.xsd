@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- STIx device template format 1, PROPOSED. A Device as in project.xsd, without the values of one site.
+     check_descriptors.py also checks a template against the descriptors. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Uuid">
+    <xs:restriction base="xs:string"><xs:pattern value="[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="IoType">
+    <xs:restriction base="xs:string"><xs:enumeration value="In"/><xs:enumeration value="Out"/></xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="Settings">
+    <xs:sequence><xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:complexType>
+  <xs:attributeGroup name="Typed">
+    <xs:attribute name="Uuid" type="Uuid" use="required"/>
+    <xs:attribute name="Title" type="xs:string" use="required"/>
+    <xs:attribute name="Type" type="xs:string"/>
+  </xs:attributeGroup>
+  <xs:complexType name="Signal">
+    <xs:sequence><xs:element name="Settings" type="Settings" minOccurs="0"/></xs:sequence>
+    <xs:attributeGroup ref="Typed"/>
+    <xs:attribute name="IoType" type="IoType" use="required"/>
+    <xs:attribute name="DataType" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="Device">
+    <xs:sequence>
+      <xs:element name="Settings" type="Settings" minOccurs="0"/>
+      <xs:element name="Signal" type="Signal" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attributeGroup ref="Typed"/>
+  </xs:complexType>
+  <xs:element name="Template">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Docs" type="xs:string" minOccurs="0"/>
+        <xs:element name="Device" type="Device"/>
+      </xs:sequence>
+      <xs:attribute name="FormatVers" type="xs:positiveInteger" use="required"/>
+      <xs:attribute name="Uuid" type="Uuid" use="required"/>
+      <xs:attribute name="Title" type="xs:string" use="required"/>
+      <xs:attribute name="Vers" type="xs:string" use="required"/>
+      <!-- The word that a protocol must provide: Modbus, ModbusRtu or ModbusTcp -->
+      <xs:attribute name="Needs" type="xs:NCName" use="required"/>
+      <xs:attribute name="Manufacturer" type="xs:string"/>
+      <xs:attribute name="Model" type="xs:string"/>
+      <xs:attribute name="Author" type="xs:string"/>
+      <xs:attribute name="Source" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

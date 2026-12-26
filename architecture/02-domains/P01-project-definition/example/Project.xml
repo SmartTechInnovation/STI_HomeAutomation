@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Example for review, format 1 (PROPOSED).
+    A lamp follows a button while Night is on. A boiler starts when the solar inverter produces enough.
+    Uuid values that begin with 00000000 are placeholders until the real types exist.
+-->
+<Project IUuid="01a14f00-11a7-7025-805b-3a5c9e3779b1" FormatVers="1" Revision="01a14f00-134e-704a-80b6-3a5d3c6ef362" Title="Example house" CDate="2026-12-25T21:00:00" MDate="2026-12-25T21:00:00">
+    <Settings Language="EN" Timezone="Europe/Chisinau" PaperFormat="A3" />
+
+    <Packages>
+        <Package Uuid="01a14f00-14f5-706f-8111-3a5ddaa66d13" Title="STIx Standard" Vers="1.0.0" />
+    </Packages>
+
+    <Rooms>
+        <Room IUuid="01a14f00-169c-7094-816c-3a5e78dde6c4" Title="Living room" />
+        <Room IUuid="01a14f00-1843-70b9-81c7-3a5f17156075" Title="Technical room" />
+    </Rooms>
+    <Categories>
+        <Category IUuid="01a14f00-19ea-70de-8222-3a5fb54cda26" Title="Lighting" />
+        <Category IUuid="01a14f00-1b91-7103-827d-3a60538453d7" Title="Energy" />
+    </Categories>
+    <UserGroups>
+        <UserGroup IUuid="01a14f00-1d38-7128-82d8-3a60f1bbcd88" Title="Guests" />
+    </UserGroups>
+    <Users>
+        <User IUuid="01a14f00-1edf-714d-8333-3a618ff34739" Title="guest" Group="01a14f00-1d38-7128-82d8-3a60f1bbcd88" />
+    </Users>
+
+    <Variables>
+        <Variable IUuid="01a14f00-2086-7172-838e-3a622e2ac0ea" Title="Night" DataType="Bool" Default="false" />
+    </Variables>
+    <Modes>
+        <!-- Written by the Switch block on the page Night. The block keeps the value, not the mode. -->
+        <Mode IUuid="01a14f00-222d-7197-83e9-3a62cc623a9b" Title="Night mode" />
+        <!-- Switched by its dates. -->
+        <Mode IUuid="01a14f00-23d4-71bc-8444-3a636a99b44c" Title="Christmas" ShowInView="true">
+            <Period From="2026-12-20" To="2027-01-10" EveryYear="true" />
+        </Mode>
+    </Modes>
+    <PushNotifications>
+        <!-- Sent to the phones of the group when its input on a page becomes true. SMS and calls are signals of the GSM Module. -->
+        <PushNotification IUuid="01a14f00-9001-7a01-8a01-3a9000000001" Title="Boiler started" Importance="Info" Text="The boiler in {Room} has started" To="01a14f00-1d38-7128-82d8-3a60f1bbcd88" Room="01a14f00-1843-70b9-81c7-3a5f17156075" />
+    </PushNotifications>
+
+    <Platform Uuid="00000000-0000-0000-0000-000000000108" IUuid="01a14f00-257b-71e1-849f-3a6408d12dfd" Title="CM4-Sensing">
+        <Interface Uuid="00000000-0000-0000-0000-000000000102" IUuid="01a14f00-2722-7206-84fa-3a64a708a7ae" Title="Controller pins" Type="Gpio">
+            <Signal Uuid="00000000-0000-0000-0000-000000000401" IUuid="01a14f00-28c9-722b-8555-3a654540215f" Title="Wall button" Type="DigitalInput" IoType="In" DataType="Bool">
+                <Settings Pin="17" Invert="false" Debounce="20" />
+            </Signal>
+            <Signal Uuid="00000000-0000-0000-0000-000000000402" IUuid="01a14f00-2a70-7250-85b0-3a65e3779b10" Title="Ceiling lamp" Type="DigitalOutput" IoType="Out" DataType="Bool">
+                <Settings Pin="27" Invert="false" SafeState="Off" />
+            </Signal>
+            <Signal Uuid="00000000-0000-0000-0000-000000000402" IUuid="01a14f00-2c17-7275-860b-3a6681af14c1" Title="Boiler" Type="DigitalOutput" IoType="Out" DataType="Bool">
+                <Settings Pin="22" Invert="false" SafeState="Off" />
+            </Signal>
+        </Interface>
+
+        <Interface Uuid="00000000-0000-0000-0000-000000000101" IUuid="01a14f00-2dbe-729a-8666-3a671fe68e72" Title="RS485-1" Type="Serial">
+            <Settings Interface="/dev/rs485-1" Baud="9600" DataBits="8" Parity="None" StopBits="1" Mode="RS485" />
+            <Protocol Uuid="00000000-0000-0000-0000-000000000201" IUuid="01a14f00-2f65-72bf-86c1-3a67be1e0823" Title="Modbus RTU Master" Type="ModbusRtu">
+                <Settings ResponseTimeout="1000" Retries="3" InterFrameDelay="5" TurnaroundDelay="100" />
+                <!-- Inserted from a template. Every signal is described here, so the project needs no other file. -->
+                <Device Uuid="00000000-0000-0000-0000-000000000300" IUuid="01a14f00-310c-72e4-871c-3a685c5581d4" Title="Growatt MAX 100KTL3" Type="ModbusDevice" Template="01a14f00-7a10-7c01-8a01-3a5c9e377a10" TemplateVers="1.0.0">
+                    <Settings Label="INV-01" Enabled="true" UnitId="1" MinRequestInterval="850" PollInterval="1000" MaxRegsPerRead="125" WordOrder="HighFirst" />
+                    <Signal Uuid="00000000-0000-0000-0000-000000000404" IUuid="01a14f00-32b3-7309-8777-3a68fa8cfb85" Title="Status" Type="ModbusInput" IoType="In" DataType="Enum">
+                        <Settings Function="4" Register="0" Format="U16">
+                            <Option Value="0" Title="Waiting" />
+                            <Option Value="1" Title="Normal" />
+                            <Option Value="3" Title="Fault" />
+                        </Settings>
+                    </Signal>
+                    <Signal Uuid="00000000-0000-0000-0000-000000000404" IUuid="01a14f00-345a-732e-87d2-3a6998c47536" Title="Solar input power" Type="ModbusInput" IoType="In" DataType="Float">
+                        <Settings Function="4" Register="1" Format="U32" Scale="0.1" Unit="W" />
+                    </Signal>
+                    <Signal Uuid="00000000-0000-0000-0000-000000000404" IUuid="01a14f00-3601-7353-882d-3a6a36fbeee7" Title="Active power" Type="ModbusInput" IoType="In" DataType="Float">
+                        <Settings Function="4" Register="35" Format="U32" Scale="0.1" Unit="W" />
+                    </Signal>
+                    <Signal Uuid="00000000-0000-0000-0000-000000000404" IUuid="01a14f00-37a8-7378-8888-3a6ad5336898" Title="Grid frequency" Type="ModbusInput" IoType="In" DataType="Float">
+                        <Settings Function="4" Register="37" Format="U16" Scale="0.01" Unit="Hz" />
+                    </Signal>
+                    <Signal Uuid="00000000-0000-0000-0000-000000000404" IUuid="01a14f00-394f-739d-88e3-3a6b736ae249" Title="Energy today" Type="ModbusInput" IoType="In" DataType="Float">
+                        <Settings Function="4" Register="53" Format="U32" Scale="0.1" Unit="kWh" />
+                    </Signal>
+                    <Signal Uuid="00000000-0000-0000-0000-000000000404" IUuid="01a14f00-3af6-73c2-893e-3a6c11a25bfa" Title="Total energy" Type="ModbusInput" IoType="In" DataType="Float">
+                        <Settings Function="4" Register="55" Format="U32" Scale="0.1" Unit="kWh" />
+                    </Signal>
+                    <Signal Uuid="00000000-0000-0000-0000-000000000404" IUuid="01a14f00-3c9d-73e7-8999-3a6cafd9d5ab" Title="Inverter temperature" Type="ModbusInput" IoType="In" DataType="Float">
+                        <Settings Function="4" Register="93" Format="U16" Scale="0.1" Unit="°C" />
+                    </Signal>
+                    <Signal Uuid="00000000-0000-0000-0000-000000000404" IUuid="01a14f00-3e44-740c-89f4-3a6d4e114f5c" Title="Fault code" Type="ModbusInput" IoType="In" DataType="Int">
+                        <Settings Function="4" Register="105" Format="U16" />
+                    </Signal>
+                    <Signal Uuid="00000000-0000-0000-0000-000000000406" IUuid="01a14f00-3feb-7431-8a4f-3a6dec48c90d" Title="Active power limit" Type="ModbusOutput" IoType="Out" DataType="Int">
+                        <Settings Function="6" Register="3" Format="U16" Unit="%" Min="0" Max="100" />
+                    </Signal>
+                </Device>
+            </Protocol>
+        </Interface>
+
+        <Interface Uuid="00000000-0000-0000-0000-000000000104" IUuid="01a14f00-4192-7456-8aaa-3a6e8a8042be" Title="Lan1" Type="Network">
+            <Settings Interface="lan1" />
+            <Interface Uuid="00000000-0000-0000-0000-000000000105" IUuid="01a14f00-4339-747b-8b05-3a6f28b7bc6f" Title="TCP IP" Type="TcpIp">
+                <Settings Address="192.168.1.50" Port="502" Timeout="1000" />
+                <Protocol Uuid="00000000-0000-0000-0000-000000000202" IUuid="01a14f00-44e0-74a0-8b60-3a6fc6ef3620" Title="Modbus Tcp" Type="ModbusTcp">
+                    <!-- Made by hand: the installer added each signal from the manual. It can be saved as a template. -->
+                    <Device Uuid="00000000-0000-0000-0000-000000000300" IUuid="01a14f00-4687-74c5-8bbb-3a706526afd1" Title="Relay module" Type="ModbusDevice">
+                        <Settings Label="Relay 1" Enabled="true" UnitId="1" />
+                        <Signal Uuid="00000000-0000-0000-0000-000000000406" IUuid="01a14f00-482e-74ea-8c16-3a71035e2982" Title="Relay 1" Type="ModbusOutput" IoType="Out" DataType="Bool">
+                            <Settings Function="5" Register="0" Format="Bit" />
+                        </Signal>
+                        <Signal Uuid="00000000-0000-0000-0000-000000000404" IUuid="01a14f00-49d5-750f-8c71-3a71a195a333" Title="Relay 1 state" Type="ModbusInput" IoType="In" DataType="Bool">
+                            <Settings Function="1" Register="0" Format="Bit" />
+                        </Signal>
+                        <Signal Uuid="00000000-0000-0000-0000-000000000404" IUuid="01a14f00-4b7c-7534-8ccc-3a723fcd1ce4" Title="Module fault" Type="ModbusInput" IoType="In" DataType="Bool">
+                            <Settings Function="3" Register="10" Format="Bit" Bit="2" />
+                        </Signal>
+                    </Device>
+                </Protocol>
+            </Interface>
+        </Interface>
+
+        <!-- SMS and calls are outputs of the module. The SIM PIN and the telephone numbers are not in the project. -->
+        <Interface Uuid="01a10096-26c2-706a-aa9c-d972effd92db" IUuid="01a14f00-9100-7a00-8a00-3a9000000100" Title="GSM Module" Type="GsmModule">
+            <Settings Port="/dev/ttyUSB2" DataInterface="wwan0" Apn="internet" DataFallback="true" MaxPerHour="20" />
+            <Signal Uuid="01a107fd-23b8-72b0-8266-5c5e0459bc66" IUuid="01a14f00-9101-7a01-8a01-3a9000000101" Title="Boiler SMS" Type="GsmSendSms" IoType="Out" DataType="Bool">
+                <Settings Text="The boiler in {Room} has started" To="01a14f00-1edf-714d-8333-3a618ff34739" />
+            </Signal>
+            <Signal Uuid="01a107fe-97f9-730e-b2ee-c2eebd722e4a" IUuid="01a14f00-9102-7a02-8a02-3a9000000102" Title="Boiler call" Type="GsmCall" IoType="Out" DataType="Bool">
+                <Settings To="01a14f00-1edf-714d-8333-3a618ff34739" Duration="20" />
+            </Signal>
+            <Signal Uuid="00000000-0000-0000-0000-000000000411" IUuid="01a14f00-9103-7a03-8a03-3a9000000103" Title="Operator" Type="GsmOperator" IoType="In" DataType="String" />
+            <Signal Uuid="01a107fe-e118-763d-b577-c1b9416cc3a5" IUuid="01a14f00-9104-7a04-8a04-3a9000000104" Title="Antenna strength" Type="GsmSignal" IoType="In" DataType="Int" />
+            <Signal Uuid="00000000-0000-0000-0000-000000000412" IUuid="01a14f00-9105-7a05-8a05-3a9000000105" Title="Technology" Type="GsmTechnology" IoType="In" DataType="Enum" />
+            <Signal Uuid="00000000-0000-0000-0000-000000000413" IUuid="01a14f00-9106-7a06-8a06-3a9000000106" Title="Data received" Type="GsmDataRx" IoType="In" DataType="Float" />
+            <Signal Uuid="00000000-0000-0000-0000-000000000414" IUuid="01a14f00-9107-7a07-8a07-3a9000000107" Title="Data sent" Type="GsmDataTx" IoType="In" DataType="Float" />
+            <Signal Uuid="01a107fe-c6f7-72e0-89bd-2d0be8225432" IUuid="01a14f00-9108-7a08-8a08-3a9000000108" Title="Remaining data" Type="GsmAccount" IoType="In" DataType="Float">
+                <Settings Code="*133*1#" Pattern="Internet: *([0-9.,]+) *MB" PollInterval="360" Timeout="30" Unit="MB" />
+            </Signal>
+            <Signal Uuid="01a107fe-c6f7-72e0-89bd-2d0be8225432" IUuid="01a14f00-9109-7a09-8a09-3a9000000109" Title="Remaining minutes" Type="GsmAccount" IoType="In" DataType="Int">
+                <Settings Code="*133*1#" Pattern="([0-9]+) *min" PollInterval="360" Timeout="30" Unit="min" />
+            </Signal>
+        </Interface>
+    </Platform>
+
+    <Program>
+        <Page IUuid="01a14f00-4d23-7559-8d27-3a72de049695" Title="Lighting">
+            <SignalRef IUuid="01a14f00-4eca-757e-8d82-3a737c3c1046" Ref="01a14f00-28c9-722b-8555-3a654540215f" Px="40" Py="80">
+                <Output IUuid="01a14f00-5071-75a3-8ddd-3a741a7389f7" ShortName="Val" />
+            </SignalRef>
+            <VariableRef IUuid="01a14f00-5218-75c8-8e38-3a74b8ab03a8" Ref="01a14f00-2086-7172-838e-3a622e2ac0ea" Px="40" Py="200">
+                <Output IUuid="01a14f00-53bf-75ed-8e93-3a7556e27d59" ShortName="Val" />
+            </VariableRef>
+            <Block Uuid="7f1dc73a-6f01-4c57-96fe-2d41baeddacf" IUuid="01a14f00-5566-7612-8eee-3a75f519f70a" Title="Lamp allowed" Type="And" Px="320" Py="100" Retain="RAM" Room="01a14f00-169c-7094-816c-3a5e78dde6c4" Category="01a14f00-19ea-70de-8222-3a5fb54cda26" ShowInView="true">
+                <Input IUuid="01a14f00-570d-7637-8f49-3a76935170bb" ShortName="I1">
+                    <Source Ref="01a14f00-5071-75a3-8ddd-3a741a7389f7" />
+                </Input>
+                <Input IUuid="01a14f00-58b4-765c-8fa4-3a773188ea6c" ShortName="I2">
+                    <Source Ref="01a14f00-53bf-75ed-8e93-3a7556e27d59" />
+                </Input>
+                <Output IUuid="01a14f00-5a5b-7681-8fff-3a77cfc0641d" ShortName="O" />
+            </Block>
+            <SignalRef IUuid="01a14f00-5c02-76a6-805a-3a786df7ddce" Ref="01a14f00-2a70-7250-85b0-3a65e3779b10" Px="720" Py="120">
+                <Input IUuid="01a14f00-5da9-76cb-80b5-3a790c2f577f" ShortName="Val">
+                    <Source Ref="01a14f00-5a5b-7681-8fff-3a77cfc0641d" />
+                </Input>
+            </SignalRef>
+        </Page>
+
+        <Page IUuid="01a14f00-5f50-76f0-8110-3a79aa66d130" Title="Night">
+            <ModeRef IUuid="01a14f00-60f7-7715-816b-3a7a489e4ae1" Ref="01a14f00-222d-7197-83e9-3a62cc623a9b" Px="40" Py="80">
+                <Output IUuid="01a14f00-629e-773a-81c6-3a7ae6d5c492" ShortName="Val" />
+            </ModeRef>
+            <Block Uuid="00000000-0000-0000-0000-000000000501" IUuid="01a14f00-6445-775f-8221-3a7b850d3e43" Title="Night hours" Type="OperatingTime" Px="40" Py="220">
+                <Settings Start="22:00:00" End="06:00:00" EveryYear="true" />
+                <Input IUuid="01a14f00-65ec-7784-827c-3a7c2344b7f4" ShortName="En" Value="true" />
+                <Output IUuid="01a14f00-6793-77a9-82d7-3a7cc17c31a5" ShortName="Actv" />
+            </Block>
+            <!-- Two sources on one input are allowed. -->
+            <VariableRef IUuid="01a14f00-693a-77ce-8332-3a7d5fb3ab56" Ref="01a14f00-2086-7172-838e-3a622e2ac0ea" Px="560" Py="140">
+                <Input IUuid="01a14f00-6ae1-77f3-838d-3a7dfdeb2507" ShortName="Val">
+                    <Source Ref="01a14f00-629e-773a-81c6-3a7ae6d5c492" />
+                    <Source Ref="01a14f00-6793-77a9-82d7-3a7cc17c31a5" />
+                </Input>
+            </VariableRef>
+            <!-- A user setting: the card in STIx View belongs to the block, and the block survives a power cut. -->
+            <Block Uuid="00000000-0000-0000-0000-000000000504" IUuid="01a14f00-6c88-7818-83e8-3a7e9c229eb8" Title="Night mode" Type="Switch" Px="40" Py="360" Retain="NVM" SaveInterval="1000" ShowInView="true">
+                <Input IUuid="01a14f00-6e2f-783d-8443-3a7f3a5a1869" ShortName="Tgl" />
+                <Output IUuid="01a14f00-6fd6-7862-849e-3a7fd891921a" ShortName="O" />
+            </Block>
+            <ModeRef IUuid="01a14f00-717d-7887-84f9-3a8076c90bcb" Ref="01a14f00-222d-7197-83e9-3a62cc623a9b" Px="560" Py="360">
+                <Input IUuid="01a14f00-7324-78ac-8554-3a811500857c" ShortName="Val">
+                    <Source Ref="01a14f00-6fd6-7862-849e-3a7fd891921a" />
+                </Input>
+            </ModeRef>
+        </Page>
+
+        <Page IUuid="01a14f00-74cb-78d1-85af-3a81b337ff2d" Title="Solar">
+            <SignalRef IUuid="01a14f00-7672-78f6-860a-3a82516f78de" Ref="01a14f00-3601-7353-882d-3a6a36fbeee7" Px="40" Py="80">
+                <Output IUuid="01a14f00-7819-791b-8665-3a82efa6f28f" ShortName="Val" />
+            </SignalRef>
+            <Block Uuid="00000000-0000-0000-0000-000000000502" IUuid="01a14f00-79c0-7940-86c0-3a838dde6c40" Title="Enough power" Type="Greater" Px="320" Py="80" Room="01a14f00-1843-70b9-81c7-3a5f17156075" Category="01a14f00-1b91-7103-827d-3a60538453d7" ShowInView="true">
+                <Input IUuid="01a14f00-7b67-7965-871b-3a842c15e5f1" ShortName="A">
+                    <Source Ref="01a14f00-7819-791b-8665-3a82efa6f28f" />
+                </Input>
+                <!-- Not connected, so it uses a fixed value. -->
+                <Input IUuid="01a14f00-7d0e-798a-8776-3a84ca4d5fa2" ShortName="B" Value="3000" />
+                <Output IUuid="01a14f00-7eb5-79af-87d1-3a856884d953" ShortName="O" />
+            </Block>
+            <SignalRef IUuid="01a14f00-805c-79d4-882c-3a8606bc5304" Ref="01a14f00-2c17-7275-860b-3a6681af14c1" Px="640" Py="80">
+                <Input IUuid="01a14f00-8203-79f9-8887-3a86a4f3ccb5" ShortName="Val">
+                    <Source Ref="01a14f00-7eb5-79af-87d1-3a856884d953" />
+                </Input>
+            </SignalRef>
+            <SignalRef IUuid="01a14f00-9201-7a01-8a01-3a9000000201" Ref="01a14f00-9101-7a01-8a01-3a9000000101" Px="640" Py="360">
+                <Input IUuid="01a14f00-9202-7a02-8a02-3a9000000202" ShortName="Val">
+                    <Source Ref="01a14f00-7eb5-79af-87d1-3a856884d953" />
+                </Input>
+            </SignalRef>
+            <PushNotificationRef IUuid="01a14f00-9002-7a02-8a02-3a9000000002" Ref="01a14f00-9001-7a01-8a01-3a9000000001" Px="640" Py="220">
+                <Input IUuid="01a14f00-9003-7a03-8a03-3a9000000003" ShortName="Val">
+                    <Source Ref="01a14f00-7eb5-79af-87d1-3a856884d953" />
+                </Input>
+            </PushNotificationRef>
+        </Page>
+    </Program>
+</Project>

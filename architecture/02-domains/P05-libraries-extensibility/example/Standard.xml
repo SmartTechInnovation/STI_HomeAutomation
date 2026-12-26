@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Example of a file with several types: everything else that the example project uses. Format 1 (PROPOSED). -->
+<Descriptor FormatVers="1">
+    <Platform Uuid="00000000-0000-0000-0000-000000000108" Type="CM4-Sensing" Title="CM4-Sensing" Vers="1.0.0" Provides="Platform" />
+
+    <Interface Uuid="00000000-0000-0000-0000-000000000102" Type="Gpio" Title="Controller pins" Vers="1.0.0" Needs="Platform" Provides="Gpio" />
+    <Interface Uuid="00000000-0000-0000-0000-000000000101" Type="Serial" Title="Serial port" Vers="1.0.0" Needs="Platform" Provides="Serial">
+        <Setting Name="Interface" Title="Port" DataType="String" Default="/dev/rs485-1" Unique="Project" />
+        <Setting Name="Baud" Title="Speed" DataType="Int" Default="9600" Unit="bit/s">
+            <Option Value="9600" /><Option Value="19200" /><Option Value="38400" /><Option Value="57600" /><Option Value="115200" />
+        </Setting>
+        <Setting Name="DataBits" Title="Data bits" DataType="Int" Default="8" Min="7" Max="8" />
+        <Setting Name="Parity" Title="Parity" DataType="Enum" Default="None">
+            <Option Value="None" /><Option Value="Even" /><Option Value="Odd" />
+        </Setting>
+        <Setting Name="StopBits" Title="Stop bits" DataType="Int" Default="1" Min="1" Max="2" />
+        <Setting Name="Timeout" Title="Read timeout" DataType="Int" Default="1000" Min="1" Unit="ms" />
+        <Setting Name="Mode" Title="Mode" DataType="Enum" Default="RS485">
+            <Option Value="RS232" /><Option Value="RS485" /><Option Value="RS485_Auto" />
+        </Setting>
+    </Interface>
+    <Interface Uuid="00000000-0000-0000-0000-000000000104" Type="Network" Title="Network port" Vers="1.0.0" Needs="Platform" Provides="Network">
+        <Setting Name="Interface" Title="Port" DataType="String" Default="lan1" Unique="Project" />
+    </Interface>
+    <Interface Uuid="00000000-0000-0000-0000-000000000105" Type="TcpIp" Title="TCP connection" Vers="1.0.0" Needs="Network" Provides="Tcp">
+        <Setting Name="Address" Title="Address" DataType="String" Required="true" />
+        <Setting Name="Port" Title="Port" DataType="Int" Default="502" Min="1" Max="65535" />
+        <Setting Name="Timeout" Title="Timeout" DataType="Int" Default="1000" Min="1" Unit="ms" />
+    </Interface>
+
+    <!-- Uuid values that begin with 01a1 come from the existing GSM template of Studio. -->
+    <Interface Uuid="01a10096-26c2-706a-aa9c-d972effd92db" Type="GsmModule" Title="GSM Module" Vers="1.0.0" Needs="Platform">
+        <Docs>Mobile modem: SMS, calls, state of the network and account information.</Docs>
+        <Setting Name="Port" Title="Control port" DataType="String" Default="/dev/ttyUSB2" Unique="Project" />
+        <Setting Name="DataInterface" Title="Data interface" DataType="String" Default="wwan0" />
+        <Setting Name="Apn" Title="APN" DataType="String" Default="internet" />
+        <Setting Name="DataFallback" Title="Use when the normal internet fails" DataType="Bool" Default="true" />
+        <Setting Name="SimPin" Title="SIM PIN" DataType="String" Secret="true" />
+        <Setting Name="MaxPerHour" Title="Most SMS and calls in one hour" DataType="Int" Default="20" Min="1" Max="200" />
+        <Signal Uuid="01a107fd-23b8-72b0-8266-5c5e0459bc66" Type="GsmSendSms" Title="SMS notification" IoType="Out" DataType="Bool">
+            <Setting Name="Text" Title="Text" DataType="String" Required="true" />
+            <Setting Name="To" Title="To user or group" DataType="String" Required="true" />
+        </Signal>
+        <Signal Uuid="01a107fe-97f9-730e-b2ee-c2eebd722e4a" Type="GsmCall" Title="Call notification" IoType="Out" DataType="Bool">
+            <Setting Name="To" Title="To user or group" DataType="String" Required="true" />
+            <Setting Name="Duration" Title="Ring for" DataType="Int" Default="20" Min="5" Max="120" Unit="s" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000411" Type="GsmOperator" Title="Operator" IoType="In" DataType="String" />
+        <Signal Uuid="01a107fe-e118-763d-b577-c1b9416cc3a5" Type="GsmSignal" Title="Antenna strength" IoType="In" DataType="Int" Unit="dBm" />
+        <Signal Uuid="00000000-0000-0000-0000-000000000412" Type="GsmTechnology" Title="Technology" IoType="In" DataType="Enum">
+            <Option Value="0" Title="No network" /><Option Value="2" Title="2G" /><Option Value="3" Title="3G" /><Option Value="4" Title="4G" /><Option Value="5" Title="5G" />
+        </Signal>
+        <Signal Uuid="00000000-0000-0000-0000-000000000413" Type="GsmDataRx" Title="Data received" IoType="In" DataType="Float" Unit="kbit/s" />
+        <Signal Uuid="00000000-0000-0000-0000-000000000414" Type="GsmDataTx" Title="Data sent" IoType="In" DataType="Float" Unit="kbit/s" />
+        <Signal Uuid="00000000-0000-0000-0000-000000000415" Type="GsmConnected" Title="Network connected" IoType="In" DataType="Bool" />
+        <Signal Uuid="01a107fe-c6f7-72e0-89bd-2d0be8225432" Type="GsmAccount" Title="Account information" IoType="In" DataType="Float Int String">
+            <Docs>Sends the code to the operator and takes one value out of the answer.</Docs>
+            <Setting Name="Code" Title="Code" DataType="String" Required="true" />
+            <Setting Name="Pattern" Title="Pattern of the value" DataType="String" Required="true" />
+            <Setting Name="PollInterval" Title="Time between requests" DataType="Int" Default="360" Min="5" Unit="min" />
+            <Setting Name="Timeout" Title="Wait for the answer" DataType="Int" Default="30" Min="5" Max="180" Unit="s" />
+            <Setting Name="Unit" Title="Unit" DataType="String" />
+        </Signal>
+        <Signal Uuid="01a107fe-b16d-7220-afd6-f27ca381f10c" Type="GsmAccountRequest" Title="Ask for account information now" IoType="Out" DataType="Bool">
+            <Setting Name="Code" Title="Code" DataType="String" Required="true" />
+        </Signal>
+        <Signal Uuid="01a107fe-7df5-7541-8142-02bfe8f2f2d5" Type="GsmReceivedSms" Title="Received SMS" IoType="In" DataType="String">
+            <Setting Name="AllowedFrom" Title="Allowed senders, user or group" DataType="String" Required="true" />
+        </Signal>
+    </Interface>
+
+    <Protocol Uuid="00000000-0000-0000-0000-000000000201" Type="ModbusRtu" Title="Modbus RTU Master" Vers="1.0.0" Needs="Serial" Provides="Modbus ModbusRtu">
+        <Setting Name="ResponseTimeout" Title="Response timeout" DataType="Int" Default="1000" Min="100" Unit="ms" />
+        <Setting Name="Retries" Title="Retries" DataType="Int" Default="3" Min="0" Max="10" />
+        <Setting Name="InterFrameDelay" Title="Pause between frames" DataType="Int" Default="5" Min="0" Unit="ms" />
+        <Setting Name="TurnaroundDelay" Title="Pause after a broadcast" DataType="Int" Default="100" Min="0" Unit="ms" />
+    </Protocol>
+    <Protocol Uuid="00000000-0000-0000-0000-000000000202" Type="ModbusTcp" Title="Modbus TCP" Vers="1.0.0" Needs="Tcp" Provides="Modbus ModbusTcp" />
+
+    <!-- Another STIx controller, reached with OPC UA. Scanning it creates the signals. -->
+    <Partner Uuid="00000000-0000-0000-0000-000000000303" Type="StixController" Title="STIx controller" Vers="1.0.0" Provides="SharedVariable">
+        <Setting Name="Address" Title="Address" DataType="String" Required="true" Unique="Project" />
+        <Setting Name="PublishInterval" Title="Shortest time between two updates" DataType="Int" Default="200" Min="50" Unit="ms" />
+        <Setting Name="LostAfter" Title="Mark values invalid after" DataType="Int" Default="5000" Min="1000" Unit="ms" />
+    </Partner>
+    <Signal Uuid="00000000-0000-0000-0000-000000000407" Type="SharedInput" Title="Value from another controller" Vers="1.0.0" Needs="SharedVariable" IoType="In" DataType="Bool Int Float String Enum Date" />
+    <Signal Uuid="00000000-0000-0000-0000-000000000408" Type="SharedOutput" Title="Value to another controller" Vers="1.0.0" Needs="SharedVariable" IoType="Out" DataType="Bool Int Float String Enum Date" />
+
+    <!-- Every Modbus device. Its signals are described in the project, or come from a device template. -->
+    <Device Uuid="00000000-0000-0000-0000-000000000300" Type="ModbusDevice" Title="Modbus device" Vers="1.0.0" Needs="Modbus" Provides="ModbusSignal">
+        <Setting Name="UnitId" Title="Modbus address" DataType="Int" Default="1" Min="1" Max="254" Site="true" />
+        <Setting Name="PollInterval" Title="Time between readings" DataType="Int" Default="1000" Min="10" Unit="ms" />
+        <Setting Name="MinRequestInterval" Title="Shortest time between two requests" DataType="Int" Default="0" Min="0" Unit="ms" />
+        <Setting Name="MaxRegsPerRead" Title="Registers in one reading" DataType="Int" Default="125" Min="1" Max="125" />
+        <Setting Name="WordOrder" Title="Order of two registers" DataType="Enum" Default="HighFirst">
+            <Option Value="HighFirst" /><Option Value="LowFirst" />
+        </Setting>
+    </Device>
+    <Signal Uuid="00000000-0000-0000-0000-000000000404" Type="ModbusInput" Title="Modbus input" Vers="1.0.0" Needs="ModbusSignal" IoType="In" DataType="Bool Int Float Enum">
+        <Setting Name="Function" Title="Read with" DataType="Enum" Required="true">
+            <Option Value="1" Title="1: coil" />
+            <Option Value="2" Title="2: discrete input" />
+            <Option Value="3" Title="3: holding register" />
+            <Option Value="4" Title="4: input register" />
+        </Setting>
+        <Setting Name="Register" Title="Register" DataType="Int" Required="true" Min="0" Max="65535">
+            <Docs>The address that is sent on the line, counted from 0. A manual that writes 40001 means register 0 of the holding registers.</Docs>
+        </Setting>
+        <Setting Name="Format" Title="Format" DataType="Enum" Default="U16">
+            <Option Value="Bit" /><Option Value="U16" /><Option Value="S16" /><Option Value="U32" /><Option Value="S32" /><Option Value="F32" />
+        </Setting>
+        <Setting Name="Bit" Title="Bit in the register" DataType="Int" Min="0" Max="15" />
+        <Setting Name="Scale" Title="Multiply by" DataType="Float" Default="1" />
+        <Setting Name="Offset" Title="Then add" DataType="Float" Default="0" />
+        <Setting Name="Unit" Title="Unit" DataType="String" />
+        <Setting Name="PollInterval" Title="Own time between readings" DataType="Int" Min="10" Unit="ms" />
+    </Signal>
+    <Signal Uuid="00000000-0000-0000-0000-000000000406" Type="ModbusOutput" Title="Modbus output" Vers="1.0.0" Needs="ModbusSignal" IoType="Out" DataType="Bool Int Float Enum">
+        <Setting Name="Function" Title="Write with" DataType="Enum" Required="true">
+            <Option Value="5" Title="5: one coil" />
+            <Option Value="6" Title="6: one register" />
+            <Option Value="15" Title="15: several coils" />
+            <Option Value="16" Title="16: several registers" />
+        </Setting>
+        <Setting Name="Register" Title="Register" DataType="Int" Required="true" Min="0" Max="65535">
+            <Docs>The address that is sent on the line, counted from 0. A manual that writes 40001 means register 0 of the holding registers.</Docs>
+        </Setting>
+        <Setting Name="Format" Title="Format" DataType="Enum" Default="U16">
+            <Option Value="Bit" /><Option Value="U16" /><Option Value="S16" /><Option Value="U32" /><Option Value="S32" /><Option Value="F32" />
+        </Setting>
+        <Setting Name="Bit" Title="Bit in the register" DataType="Int" Min="0" Max="15" />
+        <Setting Name="Scale" Title="Multiply by" DataType="Float" Default="1" />
+        <Setting Name="Offset" Title="Then add" DataType="Float" Default="0" />
+        <Setting Name="Unit" Title="Unit" DataType="String" />
+        <Setting Name="Min" Title="Smallest value" DataType="Float" />
+        <Setting Name="Max" Title="Largest value" DataType="Float" />
+        <Setting Name="WriteRule" Title="When several places write this output" DataType="Enum" Default="Last">
+            <Option Value="Last" Title="The last written value wins" />
+        </Setting>
+    </Signal>
+
+    <Signal Uuid="00000000-0000-0000-0000-000000000401" Type="DigitalInput" Title="Digital input" Vers="1.0.0" Needs="Gpio" IoType="In" DataType="Bool">
+        <Setting Name="Pin" Title="Pin" DataType="Int" Required="true" Min="0" Unique="Parent" />
+        <Setting Name="Invert" Title="Invert" DataType="Bool" Default="false" />
+        <Setting Name="Debounce" Title="Ignore changes shorter than" DataType="Int" Default="20" Min="0" Unit="ms" />
+    </Signal>
+    <Signal Uuid="00000000-0000-0000-0000-000000000402" Type="DigitalOutput" Title="Digital output" Vers="1.0.0" Needs="Gpio" IoType="Out" DataType="Bool">
+        <Setting Name="Pin" Title="Pin" DataType="Int" Required="true" Min="0" Unique="Parent" />
+        <Setting Name="Invert" Title="Invert" DataType="Bool" Default="false" />
+        <Setting Name="SafeState" Title="When Core Runtime is stopped" DataType="Enum" Default="Off">
+            <Option Value="Off" /><Option Value="On" /><Option Value="Keep" />
+        </Setting>
+        <Setting Name="WriteRule" Title="When several places write this output" DataType="Enum" Default="Last">
+            <Option Value="Last" Title="The last written value wins" />
+            <Option Value="AnyOn" Title="On while at least one is on" />
+            <Option Value="AllOn" Title="On only while all are on" />
+        </Setting>
+    </Signal>
+
+    <Block Uuid="7f1dc73a-6f01-4c57-96fe-2d41baeddacf" Type="And" Title="And" Vers="1.0.0" Category="Logic" Color="#7D8491" Icon="icon.svg">
+        <Docs>The output is on while all inputs are on.</Docs>
+        <Input ShortName="I1" Title="First value" DataType="Bool" />
+        <Input ShortName="I2" Title="Second value" DataType="Bool" />
+        <Output ShortName="O" Title="Result" DataType="Bool" />
+    </Block>
+    <Block Uuid="00000000-0000-0000-0000-000000000503" Type="Or" Title="Or" Vers="1.0.0" Category="Logic" Color="#7D8491" Icon="icon.svg">
+        <Docs>The output is on while at least one connected source is on.</Docs>
+        <Input ShortName="I" Title="Values" DataType="Bool" />
+        <Output ShortName="O" Title="Result" DataType="Bool" />
+    </Block>
+    <Block Uuid="00000000-0000-0000-0000-000000000502" Type="Greater" Title="Greater than" Vers="1.0.0" Category="Comparisons" Color="#7D8491" Icon="icon.svg">
+        <Input ShortName="A" Title="Value" DataType="Float" />
+        <Input ShortName="B" Title="Limit" DataType="Float" Default="0" />
+        <Output ShortName="O" Title="A is greater than B" DataType="Bool" />
+    </Block>
+    <Block Uuid="00000000-0000-0000-0000-000000000501" Type="OperatingTime" Title="Operating time" Vers="1.0.0" Category="Times" Color="#7D8491" Icon="icon.svg">
+        <Setting Name="Start" Title="Start" DataType="Time" Required="true" />
+        <Setting Name="End" Title="End" DataType="Time" Required="true" />
+        <Setting Name="EveryYear" Title="Every year" DataType="Bool" Default="true" />
+        <Input ShortName="En" Title="Only while this is on, such as a mode" DataType="Bool" Default="true" />
+        <Output ShortName="Actv" Title="Active" DataType="Bool" />
+    </Block>
+    <Block Uuid="00000000-0000-0000-0000-000000000504" Type="Switch" Title="Switch" Vers="1.0.0" Category="User settings" Color="#7D8491" Icon="icon.svg">
+        <Docs>A person switches it in STIx View. Set Retain to keep the state after a restart.</Docs>
+        <Input ShortName="Tgl" Title="Change the state" DataType="Bool" />
+        <Output ShortName="O" Title="State" DataType="Bool" />
+        <Command Name="On" Title="Switch on" DataType="Void" />
+        <Command Name="Off" Title="Switch off" DataType="Void" />
+        <View Picture="Switch.svg" Script="Switch.js" />
+    </Block>
+</Descriptor>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One guest room of the example hotel. It works alone, and shares two variables and one mode. -->
+<Project IUuid="01a14f10-000b-7197-83e9-3a63cc623a9b" FormatVers="1" Revision="01a14f10-0036-77ce-8332-3a7e5fb3ab56" Title="Room 101" CDate="2026-12-26T17:00:00" MDate="2026-12-26T17:00:00">
+    <Settings Language="EN" Timezone="Europe/Chisinau" />
+    <Packages>
+        <Package Uuid="01a14f10-0003-706f-8111-3a5edaa66d13" Title="STIx Standard" Vers="1.0.0" />
+    </Packages>
+    <Rooms>
+        <Room IUuid="01a14f10-0037-77f3-838d-3a7efdeb2507" Title="Room 101" />
+    </Rooms>
+    <Variables>
+        <!-- Only variables and modes with Shared can be seen by other controllers. -->
+        <Variable IUuid="01a14f10-000d-71e1-849f-3a6508d12dfd" Title="Heat request" DataType="Bool" Default="false" Shared="Out" />
+        <Variable IUuid="01a14f10-000f-722b-8555-3a664540215f" Title="Heating available" DataType="Bool" Default="false" Shared="In" />
+    </Variables>
+    <Modes>
+        <Mode IUuid="01a14f10-0011-7275-860b-3a6781af14c1" Title="Vacation" Shared="In" />
+    </Modes>
+    <Platform Uuid="00000000-0000-0000-0000-000000000108" IUuid="01a14f10-003a-7862-849e-3a80d891921a" Title="CM4-Sensing">
+        <Interface Uuid="00000000-0000-0000-0000-000000000102" IUuid="01a14f10-003b-7887-84f9-3a8176c90bcb" Title="Controller pins" Type="Gpio">
+            <Signal Uuid="00000000-0000-0000-0000-000000000401" IUuid="01a14f10-0038-7818-83e8-3a7f9c229eb8" Title="Room is cold" Type="DigitalInput" IoType="In" DataType="Bool">
+                <Settings Pin="17" />
+            </Signal>
+            <Signal Uuid="00000000-0000-0000-0000-000000000402" IUuid="01a14f10-0039-783d-8443-3a803a5a1869" Title="Radiator valve" Type="DigitalOutput" IoType="Out" DataType="Bool">
+                <Settings Pin="27" />
+            </Signal>
+        </Interface>
+    </Platform>
+    <Program>
+        <Page IUuid="01a14f10-0048-7a68-8998-3a897f9a39c8" Title="Heating">
+            <SignalRef IUuid="01a14f10-003d-78d1-85af-3a82b337ff2d" Ref="01a14f10-0038-7818-83e8-3a7f9c229eb8" Px="40" Py="80">
+                <Output IUuid="01a14f10-003c-78ac-8554-3a821500857c" ShortName="Val" />
+            </SignalRef>
+            <VariableRef IUuid="01a14f10-003f-791b-8665-3a83efa6f28f" Ref="01a14f10-000f-722b-8555-3a664540215f" Px="40" Py="200">
+                <Output IUuid="01a14f10-003e-78f6-860a-3a83516f78de" ShortName="Val" />
+            </VariableRef>
+            <VariableRef IUuid="01a14f10-0041-7965-871b-3a852c15e5f1" Ref="01a14f10-000d-71e1-849f-3a6508d12dfd" Px="640" Py="80">
+                <Input IUuid="01a14f10-0040-7940-86c0-3a848dde6c40" ShortName="Val">
+                    <Source Ref="01a14f10-003c-78ac-8554-3a821500857c" />
+                </Input>
+            </VariableRef>
+            <Block Uuid="7f1dc73a-6f01-4c57-96fe-2d41baeddacf" IUuid="01a14f10-0042-798a-8776-3a85ca4d5fa2" Title="Open valve" Type="And" Px="440" Py="200">
+                <Input IUuid="01a14f10-0043-79af-87d1-3a866884d953" ShortName="I1">
+                    <Source Ref="01a14f10-003c-78ac-8554-3a821500857c" />
+                </Input>
+                <Input IUuid="01a14f10-0044-79d4-882c-3a8706bc5304" ShortName="I2">
+                    <Source Ref="01a14f10-003e-78f6-860a-3a83516f78de" />
+                </Input>
+                <Output IUuid="01a14f10-0045-79f9-8887-3a87a4f3ccb5" ShortName="O" />
+            </Block>
+            <SignalRef IUuid="01a14f10-0047-7a43-893d-3a88e162c017" Ref="01a14f10-0039-783d-8443-3a803a5a1869" Px="640" Py="200">
+                <Input IUuid="01a14f10-0046-7a1e-88e2-3a88432b4666" ShortName="Val">
+                    <Source Ref="01a14f10-0045-79f9-8887-3a87a4f3ccb5" />
+                </Input>
+            </SignalRef>
+        </Page>
+    </Program>
+</Project>
